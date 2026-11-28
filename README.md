@@ -1,82 +1,47 @@
-<p align="center">
-<img src="https://github.com/szorfein/gptal/blob/main/.github/assets/logo-search-grid-2x.png?raw=true" height="661" weight="530" />
-<!--
-<img src="https://github.com/szorfein/gptal/blob/main/.github/assets/download (5).jpeg?raw=true" height="661" weight="530" />
-<img src="https://github.com/szorfein/gptal/blob/main/.github/assets/download (4).jpeg?raw=true" height="661" weight="530" />
-<br />
--->
-</p>
+# Ellyx
 
-<h1 align="center"></h1>
-<div align="center" style="margin-top: 2rem;">
-<p>
-<a href="https://github.com/szorfein/gptal/stargazers"><img src="https://img.shields.io/github/stars/szorfein/gptal?style=for-the-badge&logo=starship&color=C9CBFF&logoColor=C9CBFF&labelColor=302D41" alt="stars"><a>&nbsp;&nbsp;
-<a href="https://github.com/szorfein/gptal/"><img src="https://img.shields.io/github/repo-size/szorfein/gptal?style=for-the-badge&logo=hyprland&logoColor=f9e2af&label=Size&labelColor=302D41&color=f9e2af" alt="REPO SIZE"></a>&nbsp;&nbsp;
-<a href="https://github.com/szorfein/gptal/commits/main/"><img src="https://img.shields.io/github/last-commit/szorfein/gptal?style=for-the-badge&logo=github&logoColor=eba0ac&label=Last%20Commit&labelColor=302D41&color=eba0ac" alt="Last Commit"></a>&nbsp;&nbsp;
-<a href="https://github.com/szorfein/gptal/blob/main/LICENSE"><img src="https://img.shields.io/github/license/szorfein/gptal?style=for-the-badge&logo=&color=CBA6F7&logoColor=CBA6F7&labelColor=302D41" alt="LICENSE"></a>&nbsp;&nbsp;
-</p>
+Ellyx is an early-stage Go project exploring a simpler way to back up and restore GPG private keys using removable storage. The goal is to make keys available when setting up a new machine without manually recovering them from a larger backup.
 
-Manage your secret GPG keys through portals.
-</div>
+> [!WARNING]
+> Ellyx does not currently back up, encrypt, or restore keys. The CLI is a placeholder that prints a greeting. Do not rely on it to protect or recover key material.
 
-chezmoi can bootstrap your entire environment. The problem is that when you use GPG to manage your "secrets", you need to import your private key "from the dark" before you can do anything. This also affect private Git repository, Duplicity, gpgtar, pass, gopass, and all tools that work with GPG. You can use rsync to restore your data (including keys, which need to be exported, a process that requires scripting) but this can take a "very" long time depending on the size of your backup.
+## Project status
 
-Ellyx offers a simple solution to get your keys faster, plug an USB, type `ellyx --summon-lesser <recipient> --portal /dev/sdc`, enter a password and your keys are imported and ready to use.
+The repository is at an initial development stage. The README describes the project's intended direction, not working features. Ideas include encrypted key backups, removable-storage “portals,” and managing everyday subkeys separately from a master key. These workflows have not been implemented yet.
 
-## Features
+## Requirements
 
-- Private Key Backup and Recovery with Encryption
-- Easy keys management allowing you to create subkeys with short expiring time (3month or less)
-- Create "lesser keys" which can be used everyday (keys with `sec#`)
-- Easy to use
+- Go 1.27.4 or newer
+- GNU Make
 
-## Development
+## Build and run
 
-- Alpha, (current stage)
-- Beta
-- Release
+Clone the repository and build the command:
 
-#### Encryption
+```sh
+git clone https://github.com/szorfein/ellyx.git
+cd ellyx
+make build
+```
 
-I'll checking for a solution which not require "permission" and finally opt for [gocryptfs](https://nuetzlich.net/gocryptfs/), this tool has few advantages:
+Run the current placeholder command with:
 
-- use FUSE, which allow user to use `mount`, `unmount` without privilege
-- ToMySelf: deal with "keep a copy of your master key in safe place?"
+```sh
+make run
+```
 
-Other options:
-
-- Luks, complicated to configure without [root permission](https://possiblelossofprecision.net/?p=300)
-- gpgtar, also use gpg, will don't work
-- EncFS, deprecated
-- EcryptFS, deprecated
+It prints `Hello, I'm Ellyx`.
 
 ## Install
 
-```
-sudo xbps-install -S go gnupg gocryptfs
-git clone https://github.com/szorfein/ellyx.git ~/.ellyx
-cd ~/.ellyx && make install
-```
-
-The Makefile install `ellyx` in `$HOME/bin` so no extra permission are needed
-
-## Usage
+Install the binary to `$HOME/bin/ellyx`:
 
 ```sh
-ellyx --summon-master <recipient> --portal /dev/k_666
-ellyx --summon-lesser <recipient> --portal /dev/k_666
-ellyx --summon-path ~/.gpg/my-key.zip
-ellyx --expulse <recipient> --portal /dev/k_666
-ellyx --dispell
+make install
 ```
 
-## Mount (usb) portal without privilege
+Ensure `$HOME/bin` is on your `PATH` to run `ellyx` from any directory. To remove the local build artifact from the repository, run `make clean`.
 
-```sh
-ellyx --help-udev --portal /dev/k_666
-generated file >> /tmp/udev-rules
-```
+## Development
 
-Save it as /etc/udev/rules.d/99-unlock-lucks.rules and reload all udev rules with
-
-    # udevadm control --reload-rules
+The Makefile builds the `cmd/ellyx` package. Contributions toward implementing the documented key-management goals are welcome, but the project is not ready for handling real keys.
