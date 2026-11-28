@@ -19,36 +19,36 @@
 Manage your secret GPG keys through portals.
 </div>
 
-chezmoi can bootstrap your entire environment. The problem is that when you use GPG to manage your "secrets", you need to import your private key "from the dark" before you can do anything. This also affect private Git repository, Duplicity, gpgtar, pass, gopass, and all tools that work with GPG. You can use rsync to restore your data (including keys, which need to be exported, a process that requires scripting) but this can take a "very" long time depending on the size of your backup.
+chezmoi can bootstrap your entire environment. The problem is that, when you use GPG to manage your "secrets," you need to import your private key before you can do anything. This also affects private Git repositories, Duplicity, gpgtar, pass, gopass, and all other tools that work with GPG. You can use rsync to restore your data, including keys, but those keys must first be exported, which requires scripting. However, this can take a very long time, depending on the size of your backup.
 
-Ellyx offers a simple solution to get your keys faster, plug an USB, type `ellyx --summon-lesser <recipient> --portal /dev/sdc`, enter a password and your keys are imported and ready to use.
+Ellyx offers a simple solution for accessing your keys faster: plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, enter a password, and your keys will be imported and ready to use.
 
 ## Features
 
-- Private Key Backup and Recovery with Encryption
-- Easy keys management allowing you to create subkeys with short expiring time (3month or less)
-- Create "lesser keys" which can be used everyday (keys with `sec#`)
+- Private-key backup and recovery with encryption
+- Easier key management, including the ability to create short-lived subkeys (three months or less)
+- Create "lesser keys" for everyday use (keys with `sec#`)
 - Easy to use
 
 ## Development
 
-- Alpha, (current stage)
+- Alpha (current stage)
 - Beta
 - Release
 
 #### Encryption
 
-I'll checking for a solution which not require "permission" and finally opt for [gocryptfs](https://nuetzlich.net/gocryptfs/), this tool has few advantages:
+I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
-- use FUSE, which allow user to use `mount`, `unmount` without privilege
-- ToMySelf: deal with "keep a copy of your master key in safe place?"
+- Use FUSE, which allows users to mount and unmount without elevated privileges
+- To myself: How can I keep a copy of my master key in a safe place?
 
 Other options:
 
-- Luks, complicated to configure without [root permission](https://possiblelossofprecision.net/?p=300)
-- gpgtar, also use gpg, will don't work
-- EncFS, deprecated
-- EcryptFS, deprecated
+- LUKS: complicated to configure without [root privileges](https://possiblelossofprecision.net/?p=300)
+- gpgtar: also uses GPG, so it will not work
+- EncFS: deprecated
+- EcryptFS: deprecated
 
 ## Install
 
@@ -58,7 +58,7 @@ git clone https://github.com/szorfein/ellyx.git ~/.ellyx
 cd ~/.ellyx && make install
 ```
 
-The Makefile install `ellyx` in `$HOME/bin` so no extra permission are needed
+The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed.
 
 ## Usage
 
@@ -70,13 +70,13 @@ ellyx --expulse <recipient> --portal /dev/k_666
 ellyx --dispell
 ```
 
-## Mount (usb) portal without privilege
+## Mount a (USB) portal without elevated privileges
 
 ```sh
 ellyx --help-udev --portal /dev/k_666
 generated file >> /tmp/udev-rules
 ```
 
-Save it as /etc/udev/rules.d/99-unlock-lucks.rules and reload all udev rules with
+Save it as /etc/udev/rules.d/99-unlock-lucks.rules, then reload all udev rules with:
 
     # udevadm control --reload-rules
