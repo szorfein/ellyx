@@ -7,7 +7,7 @@
 -->
 </p>
 
-<h1 align="center"></h1>
+<h1 align="center">🔐 Ellyx</h1>
 <div align="center" style="margin-top: 2rem;">
 <p>
 <a href="https://github.com/szorfein/gptal/stargazers"><img src="https://img.shields.io/github/stars/szorfein/gptal?style=for-the-badge&logo=starship&color=C9CBFF&logoColor=C9CBFF&labelColor=302D41" alt="stars"><a>&nbsp;&nbsp;
