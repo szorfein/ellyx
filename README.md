@@ -23,20 +23,20 @@ GPG-managed secrets require your private key to be available first, including fo
 
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
-## Features
+## ✨ Features
 
 - Private-key backup and recovery with encryption
 - Easier key management, including the ability to create short-lived subkeys (three months or less)
 - Create "lesser keys" for everyday use (keys with `sec#`)
 - Easy to use
 
-## Development
+## 🛠️ Development
 
 - Alpha (current stage)
 - Beta
 - Release
 
-#### Encryption
+#### 🔒 Encryption
 
 I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
@@ -50,7 +50,7 @@ Other options:
 - EncFS: deprecated
 - EcryptFS: deprecated
 
-## Install
+## 📦 Install
 
 ```
 sudo xbps-install -S go gnupg gocryptfs
@@ -60,7 +60,7 @@ cd ~/.ellyx && make install
 
 The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed.
 
-## Usage
+## 🚀 Usage
 
 ```sh
 ellyx --summon-master <recipient> --portal /dev/k_666
@@ -70,7 +70,7 @@ ellyx --expulse <recipient> --portal /dev/k_666
 ellyx --dispell
 ```
 
-## Mount a (USB) portal without elevated privileges
+## 🔌 Mount a (USB) portal without elevated privileges
 
 ```sh
 ellyx --help-udev --portal /dev/k_666
