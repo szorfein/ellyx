@@ -60,6 +60,10 @@ cd ~/.ellyx && make install
 
 The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed.
 
+Linux binaries for amd64 and arm64 are also available as archives in GitHub Releases.
+Pushing a version tag such as `v1.0.0` builds the archives and creates a release
+with SHA-256 checksums.
+
 ## 🚀 Usage
 
 ```sh
