@@ -19,9 +19,9 @@
 Manage your secret GPG keys through portals.
 </div>
 
-chezmoi can bootstrap your entire environment. The problem is that, when you use GPG to manage your "secrets," you need to import your private key before you can do anything. This also affects private Git repositories, Duplicity, gpgtar, pass, gopass, and all other tools that work with GPG. You can use rsync to restore your data, including keys, but those keys must first be exported, which requires scripting. However, this can take a very long time, depending on the size of your backup.
+GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like Duplicity, pass, and gopass. Restoring it from an rsync backup can be slow and requires export scripting.
 
-Ellyx offers a simple solution for accessing your keys faster: plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, enter a password, and your keys will be imported and ready to use.
+With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
 ## Features
 
