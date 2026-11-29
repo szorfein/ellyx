@@ -69,7 +69,7 @@ with SHA-256 checksums.
 ```sh
 ellyx --summon-master <recipient> --portal /dev/k_666
 ellyx --summon-lesser <recipient> --portal /dev/k_666
-ellyx --summon-path ~/.gpg/my-key.zip
+ellyx --summon-select <recipient> --portal /dev/k_666
 ellyx --expulse <recipient> --portal /dev/k_666
 ellyx --dispell
 ```

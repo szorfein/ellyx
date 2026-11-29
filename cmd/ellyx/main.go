@@ -1,9 +1,64 @@
 package main
 
 import (
+	"flag"
 	"fmt"
+
+	"ellyx/internal/app"
 )
 
+func withMaster(key string, portal string) {
+	if key == "" || portal == "" {
+		return
+	}
+	fmt.Println("Summoning master key:", key, "portal:", portal)
+}
+
+func withLesser(key string, portal string) {
+	if key == "" || portal == "" {
+		return
+	}
+	fmt.Println("Summoning lesser key:", key, "portal:", portal)
+}
+
+func withExpulse(key string, portal string) {
+	if key == "" || portal == "" {
+		return
+	}
+	fmt.Println("Expulsing key:", key, "portal:", portal)
+}
+
+func withSelect(key string, portal string) {
+	if key == "" || portal == "" {
+		return
+	}
+	fmt.Println("Select your key from:", key, "portal:", portal)
+}
+
+func cleanPortal(portal string) {
+	if portal == "" {
+		return
+	}
+	fmt.Println("Cleaning portal", portal)
+}
+
 func main() {
-	fmt.Println("Hello, I'm Ellyx")
+	mkey := flag.String("summon-master", "", "Import the last master key recipient")
+	lkey := flag.String("summon-lesser", "", "Import the last lesser key recipient")
+	choo := flag.String("summon-select", "", "Import a specific key from recipient, interactive")
+	expl := flag.String("expulse", "", "Expulse key recipient to portal")
+	port := flag.String("portal", "", "Device portal to use")
+	disp := flag.Bool("dispell", false, "Clean portal")
+	flag.Parse()
+
+	withMaster(*mkey, *port)
+	withLesser(*lkey, *port)
+	withExpulse(*expl, *port)
+	withSelect(*choo, *port)
+
+	if *disp {
+		cleanPortal(*port)
+	}
+
+	fmt.Printf("\nEllyx v%s\n", app.Version())
 }
