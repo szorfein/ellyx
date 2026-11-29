@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
 
 	"ellyx/internal/app"
 )
@@ -35,11 +36,18 @@ func withSelect(key string, portal string) {
 	fmt.Println("Select your key from:", key, "portal:", portal)
 }
 
-func cleanPortal(portal string) {
-	if portal == "" {
+func cleanPortal(clean bool, portal string) {
+	if !clean || portal == "" {
 		return
 	}
 	fmt.Println("Cleaning portal", portal)
+}
+
+func genUdev(gen bool, portal string) {
+	if !gen || portal == "" {
+		return
+	}
+	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
 }
 
 func main() {
@@ -49,16 +57,16 @@ func main() {
 	expl := flag.String("expulse", "", "Expulse key recipient to portal")
 	port := flag.String("portal", "", "Device portal to use")
 	disp := flag.Bool("dispell", false, "Clean portal")
+	hude := flag.Bool("help-udev", false, "Generate udev rule to use")
 	flag.Parse()
 
 	withMaster(*mkey, *port)
 	withLesser(*lkey, *port)
 	withExpulse(*expl, *port)
 	withSelect(*choo, *port)
-
-	if *disp {
-		cleanPortal(*port)
-	}
+	cleanPortal(*disp, *port)
+	genUdev(*hude, *port)
 
 	fmt.Printf("\nEllyx v%s\n", app.Version())
+	os.Exit(0)
 }
