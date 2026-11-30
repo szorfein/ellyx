@@ -23,6 +23,9 @@ GPG-managed secrets require your private key to be available first, including fo
 
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
+> [!WARNING]
+> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material yet.
+
 ## ✨ Features
 
 - Private-key backup and recovery with encryption
@@ -30,7 +33,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 - Create "lesser keys" for everyday use (keys with `sec#`)
 - Easy to use
 
-## 🛠️ Development
+## 🛠️ Project status
 
 - Alpha (current stage)
 - Beta
@@ -50,15 +53,23 @@ Other options:
 - EncFS: deprecated
 - EcryptFS: deprecated
 
+## Requirements
+
+    Go 1.27.4 or newer
+    GNU Make
+    gnupg
+    gocryptfs
+
+On Void: `sudo xbps-install -S go gnupg gocryptfs`
+
 ## 📦 Install
 
 ```
-sudo xbps-install -S go gnupg gocryptfs
 git clone https://github.com/szorfein/ellyx.git ~/.ellyx
 cd ~/.ellyx && make install
 ```
 
-The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed.
+The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed. Ensure that `$HOME/bin` is on your `PATH` to run `ellyx` from any directory.
 
 Linux binaries for amd64 and arm64 are also available as archives in GitHub Releases.
 Pushing a version tag such as `v1.0.0` builds the archives and creates a release
