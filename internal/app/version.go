@@ -1,5 +1,5 @@
 package app
 
 func Version() string {
-	return "0.3.0"
+	return "0.5.0"
 }
