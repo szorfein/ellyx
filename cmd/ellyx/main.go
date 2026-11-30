@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"ellyx/internal/app"
+	"ellyx/internal/tools"
 )
 
 func withMaster(key string, portal string) {
@@ -50,6 +51,21 @@ func genUdev(gen bool, portal string) {
 	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
 }
 
+func checkCommands() {
+	commands := []string{"gpg"} // Add gocryptfs later
+	for _, command := range commands {
+		ret, err := tools.Which(command)
+		if err != nil {
+			fmt.Printf(" [Err] %s\n", err)
+			os.Exit(1)
+		}
+		if !ret {
+			fmt.Printf(" [Err] %s is no found\n", command)
+			os.Exit(1)
+		}
+	}
+}
+
 func main() {
 	mkey := flag.String("summon-master", "", "Import the last master key recipient")
 	lkey := flag.String("summon-lesser", "", "Import the last lesser key recipient")
@@ -59,6 +75,10 @@ func main() {
 	disp := flag.Bool("dispell", false, "Clean portal")
 	hude := flag.Bool("help-udev", false, "Generate udev rule to use")
 	flag.Parse()
+
+	fmt.Printf(">> Checking if command are installed: gpg...")
+	checkCommands()
+	fmt.Printf(" [Ok]\n")
 
 	withMaster(*mkey, *port)
 	withLesser(*lkey, *port)
