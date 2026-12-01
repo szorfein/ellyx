@@ -7,8 +7,19 @@ import (
 	"strings"
 )
 
+type GpgKey struct {
+	KeyID     string
+	UserID    string
+	IsStub    bool
+	IsPresent bool
+}
+
 // Would return false if no key <recipient> are found
-func Check(recipient string) (bool, error) {
+func Check(recipient string) (*GpgKey, error) {
+	myKey := new(GpgKey)
+	myKey.IsStub = false
+	myKey.IsPresent = true
+
 	// Create the command
 	cmd := exec.Command("gpg", "-K", "--with-colons", recipient)
 
@@ -24,9 +35,10 @@ func Check(recipient string) (bool, error) {
 	if err != nil {
 		// gpg return 2 when no key are found
 		if strings.HasSuffix(err.Error(), "2") {
-			return false, nil
+			myKey.IsPresent = false
+			return myKey, nil
 		}
-		return false, fmt.Errorf("command failed: %v | Stderr: %s", err, stderr.String())
+		return nil, fmt.Errorf("command failed: %v | Stderr: %s", err, stderr.String())
 	}
 
 	// Convert buffers to strings
@@ -44,8 +56,10 @@ func Check(recipient string) (bool, error) {
 				keyID := fields[4]
 				stub := fields[14]
 				fmt.Printf("Successfully captured Key ID: %s\n", keyID)
+				myKey.KeyID = keyID
 				if stub == "#" {
 					fmt.Println("-> This is a STUB key (stored on a smartcard/YubiKey).")
+					myKey.IsStub = true
 				}
 			}
 		}
@@ -60,12 +74,16 @@ func Check(recipient string) (bool, error) {
 					// Trim the trailing ">"
 					email := strings.TrimRight(after, ">")
 					fmt.Println("Use the email:", email, ", use this ID later when you summon it")
+					myKey.UserID = email
 				} else {
 					// Fallback if there are no angle brackets (e.g., just "John Doe")
 					fmt.Println("fallback to:", userID, ", use this ID later when you summon it")
+					myKey.UserID = userID
 				}
 			}
 		}
 	}
-	return true, nil
+	fmt.Println("displaying myKey")
+	fmt.Println(myKey)
+	return myKey, nil
 }

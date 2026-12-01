@@ -17,7 +17,7 @@ func quitIfExist(recipient string) {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-	if status { // TODO: also check if the key is a "stub"
+	if status.IsPresent { // TODO: also check if the key is a "stub"
 		fmt.Println("Key is alrealy on the system", recipient)
 		os.Exit(0)
 	}
