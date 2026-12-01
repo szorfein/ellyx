@@ -7,13 +7,29 @@ import (
 
 	"ellyx/internal/app"
 	"ellyx/internal/tools"
+	"ellyx/pkg/gpg"
 )
+
+func quitIfExist(recipient string) {
+	// check if the Master (or a Stub) is not alrealy present, gpg.Check() would return false
+	status, err := gpg.Check(recipient)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	if status { // TODO: also check if the key is a "stub"
+		fmt.Println("Key is alrealy on the system", recipient)
+		os.Exit(0)
+	}
+}
 
 func withMaster(key string, portal string) {
 	if key == "" || portal == "" {
 		return
 	}
 	fmt.Println("Summoning master key:", key, "portal:", portal)
+	quitIfExist(key)
+	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
 }
 
 func withLesser(key string, portal string) {
@@ -21,6 +37,8 @@ func withLesser(key string, portal string) {
 		return
 	}
 	fmt.Println("Summoning lesser key:", key, "portal:", portal)
+	quitIfExist(key)
+	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
 }
 
 func withExpulse(key string, portal string) {
@@ -35,6 +53,8 @@ func withSelect(key string, portal string) {
 		return
 	}
 	fmt.Println("Select your key from:", key, "portal:", portal)
+	quitIfExist(key)
+	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
 }
 
 func cleanPortal(clean bool, portal string) {
