@@ -61,12 +61,21 @@ func scriptUmount() {
 	}
 }
 
+func scriptUdev(portal string) {
+	err := generate.Udev(portal)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+}
+
 func genUdev(gen bool, portal string) {
 	if !gen || portal == "" {
 		return
 	}
 
 	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
+	scriptUdev(portal)
 	scriptMount(portal)
 	scriptUmount()
 }
