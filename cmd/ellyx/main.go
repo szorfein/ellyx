@@ -45,16 +45,30 @@ func cleanPortal(clean bool, portal string) {
 	fmt.Println("Cleaning portal", portal)
 }
 
-func genUdev(gen bool, portal string) {
-	if !gen || portal == "" {
-		return
-	}
-	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
+func scriptMount(portal string) {
 	err := generate.Mount(portal)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
+}
+
+func scriptUmount() {
+	err := generate.Umount()
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+}
+
+func genUdev(gen bool, portal string) {
+	if !gen || portal == "" {
+		return
+	}
+
+	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
+	scriptMount(portal)
+	scriptUmount()
 }
 
 func checkCommands() {
