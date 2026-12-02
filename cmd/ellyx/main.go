@@ -7,6 +7,7 @@ import (
 
 	"ellyx/internal/app"
 	"ellyx/internal/tools"
+	"ellyx/pkg/generate"
 )
 
 func withMaster(key string, portal string) {
@@ -49,6 +50,11 @@ func genUdev(gen bool, portal string) {
 		return
 	}
 	fmt.Println("Generate udev for", portal, ">> /tmp/udev-rules")
+	err := generate.Mount(portal)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
 }
 
 func checkCommands() {
