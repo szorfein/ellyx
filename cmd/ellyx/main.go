@@ -47,6 +47,16 @@ func withExpulse(key string, portal string) {
 		return
 	}
 	fmt.Println("Expulsing key:", key, "portal:", portal)
+	status, err := gpg.Check(key)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	if !status.IsPresent { // TODO: also check if the key is a "stub"
+		fmt.Println("Key is not on the system", status.KeyID)
+		os.Exit(0)
+	}
+	gpg.Expulse(*status)
 }
 
 func withSelect(key string, portal string) {
