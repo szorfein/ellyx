@@ -30,7 +30,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 
 - Private-key backup and recovery with encryption
 - Easier key management, which help you to create and use short-lived subkeys (three months or less)
-- Create "lesser keys" for everyday use (also called `stub` or `shadow` key, with `sec#`)
+- Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
 - Udev can automount your USB drive with generated rules `ellyx --help-udev`
 - Easy to use
 
@@ -45,7 +45,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
 - Use FUSE, which allows users to mount and unmount without elevated privileges
-- To myself: How can I keep a copy of my master key in a safe place?
+- To myself: TODO Deal or no with the master key generate by Gocryptfs.
 
 Other options:
 
@@ -61,7 +61,9 @@ Other options:
     gnupg
     gocryptfs
 
-On Void: `sudo xbps-install -S go gnupg gocryptfs`. You also need a USB key formatted to `ext4`:
+On Void: `sudo xbps-install -S go gnupg gocryptfs`.
+
+You also need a USB key formated to `ext4` (portals are only USB key for now):
 
 ```sh
 wipefs -a /dev/sdX && mkfs.ext4 -F /dev/sdX
@@ -92,6 +94,7 @@ Linux binaries for amd64 and arm64 are also available as archives in GitHub [Rel
 ## 🚀 Usage
 
 ```sh
+ellyx --help
 ellyx --summon-master <recipient> --portal /dev/k_666
 ellyx --summon-lesser <recipient> --portal /dev/k_666
 ellyx --summon-select <recipient> --portal /dev/k_666
