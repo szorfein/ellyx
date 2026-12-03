@@ -19,7 +19,7 @@
 Manage your secret GPG keys through portals.
 </div>
 
-GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like Duplicity, pass, and gopass. Restoring it from an rsync backup can be slow and requires export scripting.
+GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like Duplicity, pass, and gopass. Restoring it from an rsync backup can be slow and requires export and import scripting.
 
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
@@ -29,8 +29,9 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 ## ✨ Features
 
 - Private-key backup and recovery with encryption
-- Easier key management, including the ability to create short-lived subkeys (three months or less)
-- Create "lesser keys" for everyday use (keys with `sec#`)
+- Easier key management, which help you to create and use short-lived subkeys (three months or less)
+- Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
+- Udev can automount your USB drive with generated rules `ellyx --help-udev`
 - Easy to use
 
 ## 🛠️ Project status
@@ -44,7 +45,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
 - Use FUSE, which allows users to mount and unmount without elevated privileges
-- To myself: How can I keep a copy of my master key in a safe place?
+- To myself: TODO Deal or no with the master key generate by Gocryptfs.
 
 Other options:
 
@@ -60,7 +61,24 @@ Other options:
     gnupg
     gocryptfs
 
-On Void: `sudo xbps-install -S go gnupg gocryptfs`
+On Void: `sudo xbps-install -S go gnupg gocryptfs`.
+
+You also need a USB key formated to `ext4` (portals are only USB key for now):
+
+```sh
+wipefs -a /dev/sdX && mkfs.ext4 -F /dev/sdX
+```
+
+Or the longer form:
+
+```sh
+parted -s -a optimal /dev/sdX mklabel gpt mkpart primary 0% 100% && mkfs.ext4 -F /dev/sdX1
+```
+
+> [!WARNING]
+> The commands above will instantly and permanently erase all data on the target drive.
+
+You don't need to encrypt the key using LUKS as Ellyx use `gocryptfs`.
 
 ## 📦 Install
 
@@ -71,13 +89,12 @@ cd ~/.ellyx && make install
 
 The Makefile installs `ellyx` in `$HOME/bin`, so no extra permissions are needed. Ensure that `$HOME/bin` is on your `PATH` to run `ellyx` from any directory.
 
-Linux binaries for amd64 and arm64 are also available as archives in GitHub Releases.
-Pushing a version tag such as `v1.0.0` builds the archives and creates a release
-with SHA-256 checksums.
+Linux binaries for amd64 and arm64 are also available as archives in GitHub [Releases](https://github.com/szorfein/ellyx/releases).
 
 ## 🚀 Usage
 
 ```sh
+ellyx --help
 ellyx --summon-master <recipient> --portal /dev/k_666
 ellyx --summon-lesser <recipient> --portal /dev/k_666
 ellyx --summon-select <recipient> --portal /dev/k_666
