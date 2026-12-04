@@ -9,10 +9,39 @@ import (
 	"golang.org/x/term"
 )
 
-// /////////////////////////////
+func exportPublicKey(keyID, outputPath string) error {
+	// 2. Set up the GPG command
+	cmd := exec.Command("gpg",
+		"--batch",
+		"--yes",
+		"--pinentry-mode", "loopback",
+		"--passphrase-fd", "0",
+		"-a",
+		"--export",
+		keyID,
+	)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	// 4. Execute
+	err := cmd.Run()
+	if err != nil {
+		return fmt.Errorf("gpg export failed: %v\nStderr: %s", err, stderr.String())
+	}
+
+	// 5. Write to file with strict permissions
+	err = os.WriteFile(outputPath, stdout.Bytes(), 0o600)
+	if err != nil {
+		return fmt.Errorf("failed to write key file: %v", err)
+	}
+
+	return nil
+}
+
 func exportSecretKey(keyID, outputPath string) error {
 	// 1. Securely prompt for the password
-	// fmt.Print("Enter GPG Passphrase: ")
 
 	// ReadPassword hides the input as the user types
 	// passBytes, err := term.ReadPassword(int(os.Stdin.Fd()))
@@ -71,16 +100,22 @@ func exportSecretKey(keyID, outputPath string) error {
 
 func Expulse(key GpgKey) error {
 	keyID := key.KeyID
-	outputFile := "myprivatekeys.asc"
+	secretKeyFile := "/tmp/myprivatekeys.asc"
+	publicKeyFile := "/tmp/mypublic.asc"
 
 	fmt.Println("Exporting secret key...")
-	err := exportSecretKey(keyID, outputFile)
+	err := exportSecretKey(keyID, secretKeyFile)
 	if err != nil {
-		fmt.Printf("Error: %s\n", err)
-		os.Exit(1)
+		return fmt.Errorf("failed: %s", err)
 	}
 
-	fmt.Printf("Successfully exported secret key to %s\n", outputFile)
+	fmt.Println("Exporting public key...")
+	err = exportPublicKey(keyID, publicKeyFile)
+	if err != nil {
+		return fmt.Errorf("failed: %s", err)
+	}
+
+	fmt.Printf("Successfully exported secret key to %s\n", secretKeyFile)
 	return nil
 }
 
@@ -95,7 +130,7 @@ func ReadPasswordMasked(prompt string) ([]byte, error) {
 		return nil, fmt.Errorf("failed to set raw mode: %v", err)
 	}
 	// 2. Ensure we restore the terminal state when the function exits
-	defer term.Restore(int(os.Stdin.Fd()), oldState)
+	defer func() { _ = term.Restore(int(os.Stdin.Fd()), oldState) }()
 
 	var password []byte
 	buf := make([]byte, 1)
@@ -112,22 +147,19 @@ func ReadPasswordMasked(prompt string) ([]byte, error) {
 
 		b := buf[0]
 
-		switch {
-		case b == '\r' || b == '\n': // Enter key
+		switch b {
+		case '\r', '\n': // Enter key
 			fmt.Println() // Print a newline since raw mode doesn't echo it
 			return password, nil
-
-		case b == '\x03': // Ctrl+C
+		case '\x03': // Ctrl+C
 			fmt.Println()
 			return nil, fmt.Errorf("interrupted by user")
-
-		case b == '\x7f' || b == '\b': // Backspace (DEL or BS)
+		case '\x7f', '\b': // Backspace (DEL or BS)
 			if len(password) > 0 {
 				password = password[:len(password)-1] // Remove last byte
 				// Terminal trick: move cursor back, print space (erases '*'), move back again
 				fmt.Print("\b \b")
 			}
-
 		default: // Any other printable character
 			password = append(password, b)
 			fmt.Print("*") // Mask the character
