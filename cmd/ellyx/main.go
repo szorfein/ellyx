@@ -52,14 +52,14 @@ func withExpulse(key string, portal string) {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-	if !status.IsPresent { // TODO: also check if the key is a "stub"
+	if !status.IsPresent {
 		fmt.Println("Key is not on the system", status.KeyID)
 		os.Exit(0)
 	}
 	err = gpg.Expulse(*status)
 	if err != nil {
 		fmt.Println(err)
-		os.Exit(0)
+		os.Exit(1)
 	}
 }
 

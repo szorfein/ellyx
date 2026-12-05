@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 
 	"ellyx/internal/zip"
 
@@ -153,11 +154,21 @@ func expulseSecrets(key GpgKey, secretKey string, secretSubKey string) error {
 
 func Expulse(key GpgKey) error {
 	keyID := key.KeyID
-	secretKeyFile := "/tmp/myprivatekeys.asc"
-	publicKeyFile := "/tmp/mypublic.asc"
-	secretSubKeyFile := "/tmp/mysecretsub.asc"
+	if key.IsStub {
+		return fmt.Errorf("only master key can be expulsed")
+	}
 
-	err := expulseSecrets(key, secretKeyFile, secretSubKeyFile)
+	dirName, err := os.MkdirTemp("", "ellyx")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(dirName) }()
+
+	secretKeyFile := filepath.Join(dirName, "myprivatekeys.asc")
+	publicKeyFile := filepath.Join(dirName, "mypublic.asc")
+	secretSubKeyFile := filepath.Join(dirName, "mysecretsub.asc")
+
+	err = expulseSecrets(key, secretKeyFile, secretSubKeyFile)
 	if err != nil {
 		return err
 	}
