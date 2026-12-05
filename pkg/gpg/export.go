@@ -40,9 +40,80 @@ func exportPublicKey(keyID, outputPath string) error {
 	return nil
 }
 
-func exportSecretKey(keyID, outputPath string) error {
-	// 1. Securely prompt for the password
+func exportSecretKey(keyID, outputPath string, passBytes []byte) error {
+	// 1. Set up the GPG command
+	cmd := exec.Command("gpg",
+		"--batch",
+		"--yes",
+		"--pinentry-mode", "loopback",
+		"--passphrase-fd", "0",
+		"-a",
+		"--export-secret-keys",
+		keyID,
+	)
 
+	// 2. Pass the passphrase securely via stdin using bytes.NewReader
+	// (Using bytes.NewReader avoids converting the []byte to a string,
+	// keeping it entirely in the wipeable byte slice!)
+	cmd.Stdin = bytes.NewReader(passBytes)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	// 3. Execute
+	err := cmd.Run()
+	if err != nil {
+		return fmt.Errorf("gpg export failed: %v\nStderr: %s", err, stderr.String())
+	}
+
+	// 4. Write to file with strict permissions
+	err = os.WriteFile(outputPath, stdout.Bytes(), 0o600)
+	if err != nil {
+		return fmt.Errorf("failed to write key file: %v", err)
+	}
+
+	return nil
+}
+
+func exportSecretSubKey(keyID, outputPath string, passBytes []byte) error {
+	// 1. Set up the GPG command
+	cmd := exec.Command("gpg",
+		"--batch",
+		"--yes",
+		"--pinentry-mode", "loopback",
+		"--passphrase-fd", "0",
+		"-a",
+		"--export-secret-subkeys",
+		keyID,
+	)
+
+	// 2. Pass the passphrase securely via stdin using bytes.NewReader
+	// (Using bytes.NewReader avoids converting the []byte to a string,
+	// keeping it entirely in the wipeable byte slice!)
+	cmd.Stdin = bytes.NewReader(passBytes)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	// 3. Execute
+	err := cmd.Run()
+	if err != nil {
+		return fmt.Errorf("gpg export failed: %v\nStderr: %s", err, stderr.String())
+	}
+
+	// 4. Write to file with strict permissions
+	err = os.WriteFile(outputPath, stdout.Bytes(), 0o600)
+	if err != nil {
+		return fmt.Errorf("failed to write key file: %v", err)
+	}
+
+	return nil
+}
+
+// export secret keys requiring passwords
+func expulseSecrets(key GpgKey, secretKey string, secretSubKey string) error {
 	// ReadPassword hides the input as the user types
 	// passBytes, err := term.ReadPassword(int(os.Stdin.Fd()))
 	passBytes, err := ReadPasswordMasked("Enter GPG Passphrase: ")
@@ -63,36 +134,16 @@ func exportSecretKey(keyID, outputPath string) error {
 	// GPG expects a newline at the end of the passphrase
 	passBytes = append(passBytes, '\n')
 
-	// 2. Set up the GPG command
-	cmd := exec.Command("gpg",
-		"--batch",
-		"--yes",
-		"--pinentry-mode", "loopback",
-		"--passphrase-fd", "0",
-		"-a",
-		"--export-secret-keys",
-		keyID,
-	)
-
-	// 3. Pass the passphrase securely via stdin using bytes.NewReader
-	// (Using bytes.NewReader avoids converting the []byte to a string,
-	// keeping it entirely in the wipeable byte slice!)
-	cmd.Stdin = bytes.NewReader(passBytes)
-
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	// 4. Execute
-	err = cmd.Run()
+	fmt.Println("Exporting secret key...")
+	err = exportSecretKey(key.UserID, secretKey, passBytes)
 	if err != nil {
-		return fmt.Errorf("gpg export failed: %v\nStderr: %s", err, stderr.String())
+		return fmt.Errorf("failed: %s", err)
 	}
 
-	// 5. Write to file with strict permissions
-	err = os.WriteFile(outputPath, stdout.Bytes(), 0o600)
+	fmt.Println("Exporting secret subkey...")
+	err = exportSecretSubKey(key.UserID, secretSubKey, passBytes)
 	if err != nil {
-		return fmt.Errorf("failed to write key file: %v", err)
+		return fmt.Errorf("failed: %s", err)
 	}
 
 	return nil
@@ -102,11 +153,11 @@ func Expulse(key GpgKey) error {
 	keyID := key.KeyID
 	secretKeyFile := "/tmp/myprivatekeys.asc"
 	publicKeyFile := "/tmp/mypublic.asc"
+	secretSubKeyFile := "/tmp/mysecretsub.asc"
 
-	fmt.Println("Exporting secret key...")
-	err := exportSecretKey(keyID, secretKeyFile)
+	err := expulseSecrets(key, secretKeyFile, secretSubKeyFile)
 	if err != nil {
-		return fmt.Errorf("failed: %s", err)
+		return err
 	}
 
 	fmt.Println("Exporting public key...")
@@ -115,7 +166,7 @@ func Expulse(key GpgKey) error {
 		return fmt.Errorf("failed: %s", err)
 	}
 
-	fmt.Printf("Successfully exported secret key to %s\n", secretKeyFile)
+	fmt.Printf("Successfully exported keys: %s, %s and %s from %s\n", secretKeyFile, publicKeyFile, secretSubKeyFile, keyID)
 	return nil
 }
 
