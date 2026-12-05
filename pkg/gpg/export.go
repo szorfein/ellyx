@@ -181,7 +181,7 @@ func Expulse(key GpgKey) error {
 
 	fmt.Printf("Successfully exported keys: %s, %s and %s from %s\n", secretKeyFile, publicKeyFile, secretSubKeyFile, keyID)
 
-	err = zip.Compress([]string{secretKeyFile, secretSubKeyFile, publicKeyFile})
+	err = zip.Compress("master", []string{secretKeyFile, secretSubKeyFile, publicKeyFile})
 	if err != nil {
 		return err
 	}

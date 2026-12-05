@@ -3,6 +3,7 @@ package zip
 
 import (
 	"archive/zip"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -11,16 +12,37 @@ import (
 	"time"
 )
 
+// enumeration
+type Prefix string
+
+const (
+	PrefixMaster Prefix = "master"
+	PrefixLesser Prefix = "lesser"
+)
+
+func parsePrefix(s string) (Prefix, error) {
+	switch Prefix(s) {
+	case PrefixMaster, PrefixLesser:
+		return Prefix(s), nil
+	default:
+		return "", errors.New("invalid prefix: must be 'master' or 'lesser'")
+	}
+}
+
 // files := []string{"file1.txt", "file2.txt", "file3.txt", "file4.txt", "file5.txt"}
-func Compress(files []string) error {
+func Compress(prefix string, files []string) error {
 	for _, name := range files {
 		if _, err := os.Stat(name); os.IsNotExist(err) {
 			return fmt.Errorf("compress archive with file %s, not exist", name)
 		}
 	}
 
+	parsedPrefix, err := parsePrefix(prefix)
+	if err != nil {
+		return fmt.Errorf("invalid prefix %s", prefix)
+	}
 	// 1. Create the dynamic filename (e.g., "2026-12-05_archive.zip")
-	archiveName := time.Now().Format("2006-01-02") + "_archive.zip"
+	archiveName := time.Now().Format("2006-01-02") + "_" + string(parsedPrefix) + "-archive.zip"
 
 	// 2. Create the output zip file
 	out, _ := os.Create(archiveName)
