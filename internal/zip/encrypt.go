@@ -88,14 +88,8 @@ func encryptFile(inputPath string, outputPath string, password []byte) error {
 }
 
 func Encrypt(srcArchive string, password []byte) error {
-	// Example usage:
 	zipFile := srcArchive
 	encFile := filepath.Base(srcArchive) + ".enc"
-	//password := "SuperSecretPassword123!"
-
-	// Note: For this example to run, ensure "archive.zip" exists in your directory.
-	// If it doesn't, you can create a dummy file for testing:
-	// os.WriteFile(zipFile, []byte("This is a dummy zip file content for testing."), 0644)
 
 	fmt.Println("Encrypting ZIP file...")
 	err := encryptFile(zipFile, encFile, password)
