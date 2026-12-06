@@ -45,6 +45,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
 - Use FUSE, which allows users to mount and unmount without elevated privileges
+- Use [scrypt](https://github.com/Tarsnap/scrypt) with AES-256-GCM, protect from quantum bruteforce (depend password)
 - To myself: TODO Deal or no with the master key generate by Gocryptfs.
 
 Other options:
