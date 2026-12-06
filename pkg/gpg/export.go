@@ -13,6 +13,7 @@ import (
 )
 
 func exportPublicKey(keyID, outputPath string) error {
+	fmt.Println("Exporting public key...")
 	// 2. Set up the GPG command
 	cmd := exec.Command("gpg",
 		"--batch",
@@ -44,6 +45,7 @@ func exportPublicKey(keyID, outputPath string) error {
 }
 
 func exportSecretKey(keyID, outputPath string, passBytes []byte) error {
+	fmt.Println("Exporting secret key...")
 	// 1. Set up the GPG command
 	cmd := exec.Command("gpg",
 		"--batch",
@@ -80,6 +82,7 @@ func exportSecretKey(keyID, outputPath string, passBytes []byte) error {
 }
 
 func exportSecretSubKey(keyID, outputPath string, passBytes []byte) error {
+	fmt.Println("Exporting secret subkey...")
 	// 1. Set up the GPG command
 	cmd := exec.Command("gpg",
 		"--batch",
@@ -116,8 +119,44 @@ func exportSecretSubKey(keyID, outputPath string, passBytes []byte) error {
 }
 
 // export secret keys requiring passwords
-func expulseSecrets(key GpgKey, secretKey string, secretSubKey string) error {
+func expulseSecrets(key GpgKey, secretKey string, secretSubKey string, passBytes []byte) error {
 	// ReadPassword hides the input as the user types
+
+	// GPG expects a newline at the end of the passphrase
+	passBytes = append(passBytes, '\n')
+
+	err := exportSecretKey(key.UserID, secretKey, passBytes)
+	if err != nil {
+		return fmt.Errorf("failed: %s", err)
+	}
+
+	err = exportSecretSubKey(key.UserID, secretSubKey, passBytes)
+	if err != nil {
+		return fmt.Errorf("failed: %s", err)
+	}
+
+	return nil
+}
+
+func keysPath(tempDir string) (sec string, pub string, sub string) {
+	sec = filepath.Join(tempDir, "myprivatekeys.asc")
+	pub = filepath.Join(tempDir, "mypublic.asc")
+	sub = filepath.Join(tempDir, "mysecretsub.asc")
+	return sec, pub, sub
+}
+
+func Expulse(key GpgKey) error {
+	keyID := key.KeyID
+	if key.IsStub {
+		return fmt.Errorf("only master key can be expulsed")
+	}
+
+	dirName, err := os.MkdirTemp("", "ellyx")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(dirName) }()
+
 	// passBytes, err := term.ReadPassword(int(os.Stdin.Fd()))
 	passBytes, err := ReadPasswordMasked("Enter GPG Passphrase: ")
 	if err != nil {
@@ -134,57 +173,30 @@ func expulseSecrets(key GpgKey, secretKey string, secretSubKey string) error {
 		}
 	}()
 
-	// GPG expects a newline at the end of the passphrase
-	passBytes = append(passBytes, '\n')
+	secretKey, publicKey, subKeys := keysPath(dirName)
 
-	fmt.Println("Exporting secret key...")
-	err = exportSecretKey(key.UserID, secretKey, passBytes)
-	if err != nil {
-		return fmt.Errorf("failed: %s", err)
-	}
-
-	fmt.Println("Exporting secret subkey...")
-	err = exportSecretSubKey(key.UserID, secretSubKey, passBytes)
-	if err != nil {
-		return fmt.Errorf("failed: %s", err)
-	}
-
-	return nil
-}
-
-func Expulse(key GpgKey) error {
-	keyID := key.KeyID
-	if key.IsStub {
-		return fmt.Errorf("only master key can be expulsed")
-	}
-
-	dirName, err := os.MkdirTemp("", "ellyx")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.RemoveAll(dirName) }()
-
-	secretKeyFile := filepath.Join(dirName, "myprivatekeys.asc")
-	publicKeyFile := filepath.Join(dirName, "mypublic.asc")
-	secretSubKeyFile := filepath.Join(dirName, "mysecretsub.asc")
-
-	err = expulseSecrets(key, secretKeyFile, secretSubKeyFile)
+	err = expulseSecrets(key, secretKey, subKeys, passBytes)
 	if err != nil {
 		return err
 	}
 
-	fmt.Println("Exporting public key...")
-	err = exportPublicKey(keyID, publicKeyFile)
+	err = exportPublicKey(keyID, publicKey)
 	if err != nil {
 		return fmt.Errorf("failed: %s", err)
 	}
 
-	fmt.Printf("Successfully exported keys: %s, %s and %s from %s\n", secretKeyFile, publicKeyFile, secretSubKeyFile, keyID)
+	fmt.Printf("Successfully exported keys: %s, %s and %s from %s\n", secretKey, publicKey, subKeys, keyID)
 
-	err = zip.Compress("master", []string{secretKeyFile, secretSubKeyFile, publicKeyFile})
+	archive, err := zip.Compress("master", dirName, []string{secretKey, subKeys, publicKey})
 	if err != nil {
 		return err
 	}
+
+	err = zip.Encrypt(archive, passBytes)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
