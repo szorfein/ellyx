@@ -32,6 +32,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 - Easier key management, which help you to create and use short-lived subkeys (three months or less)
 - Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
 - Udev can automount your USB drive with generated rules `ellyx --help-udev`
+- Protected againt's quantum bruteforce with Argon2id and AES-256-GCM. Use a good password for your gpg key.
 - Easy to use
 
 ## 🛠️ Project status
@@ -45,6 +46,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
 
 - Use FUSE, which allows users to mount and unmount without elevated privileges
+- Use [scrypt](https://github.com/Tarsnap/scrypt) with AES-256-GCM, protect from quantum bruteforce (depend password)
 - To myself: TODO Deal or no with the master key generate by Gocryptfs.
 
 Other options:

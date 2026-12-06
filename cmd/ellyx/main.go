@@ -11,13 +11,22 @@ import (
 	"ellyx/pkg/gpg"
 )
 
+func checkErr(msg string, err error) {
+	if err != nil {
+		if msg != "" {
+			fmt.Println(msg, err)
+		} else {
+			fmt.Println(err)
+		}
+		os.Exit(1)
+	}
+}
+
 func quitIfExist(recipient string) {
 	// check if the Master (or a Stub) is not alrealy present, gpg.Check() would return false
 	status, err := gpg.Check(recipient)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
+	checkErr("", err)
+
 	if status.IsPresent { // TODO: also check if the key is a "stub"
 		fmt.Println("Key is alrealy on the system", recipient)
 		os.Exit(0)
@@ -47,6 +56,15 @@ func withExpulse(key string, portal string) {
 		return
 	}
 	fmt.Println("Expulsing key:", key, "portal:", portal)
+	status, err := gpg.Check(key)
+	checkErr("", err)
+
+	if !status.IsPresent {
+		fmt.Println("Key is not on the system", status.KeyID)
+		os.Exit(0)
+	}
+	err = gpg.Expulse(*status)
+	checkErr("", err)
 }
 
 func withSelect(key string, portal string) {
@@ -67,26 +85,17 @@ func cleanPortal(clean bool, portal string) {
 
 func scriptMount(portal string) {
 	err := generate.Mount(portal)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
+	checkErr("", err)
 }
 
 func scriptUmount() {
 	err := generate.Umount()
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
+	checkErr("", err)
 }
 
 func scriptUdev(portal string) {
 	err := generate.Udev(portal)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
+	checkErr("", err)
 }
 
 func genUdev(gen bool, portal string) {
