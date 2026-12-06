@@ -32,6 +32,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 - Easier key management, which help you to create and use short-lived subkeys (three months or less)
 - Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
 - Udev can automount your USB drive with generated rules `ellyx --help-udev`
+- Protected againt's quantum bruteforce with Argon2id and AES-256-GCM. Use a good password for your gpg key.
 - Easy to use
 
 ## 🛠️ Project status
