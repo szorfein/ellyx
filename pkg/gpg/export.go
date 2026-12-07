@@ -1,3 +1,5 @@
+// Package gpg
+// This part export all the GPG keys from the main key
 package gpg
 
 import (
@@ -81,6 +83,7 @@ func exportSecretKey(keyID, outputPath string, passBytes []byte) error {
 	return nil
 }
 
+// ExportSecretSubKey is used to create lesser keys
 func exportSecretSubKey(keyID, outputPath string, passBytes []byte) error {
 	fmt.Println("Exporting secret subkey...")
 	// 1. Set up the GPG command
@@ -193,6 +196,22 @@ func Expulse(key GpgKey) error {
 	}
 
 	err = zip.Encrypt(archive, passBytes)
+	if err != nil {
+		return err
+	}
+
+	// Job on subkeys
+	err = Clean(key, passBytes)
+	if err != nil {
+		return err
+	}
+
+	err = Import(key, subKeys, passBytes)
+	if err != nil {
+		return err
+	}
+
+	err = ExportSubkeys(key, subKeys, passBytes)
 	if err != nil {
 		return err
 	}
