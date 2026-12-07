@@ -24,7 +24,7 @@ GPG-managed secrets require your private key to be available first, including fo
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
 > [!WARNING]
-> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material yet.
+> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (ALPHA Stage).
 
 ## ✨ Features
 
@@ -33,7 +33,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 - Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
 - Udev can automount your USB drive with generated rules `ellyx --help-udev`
 - Protected againt's quantum bruteforce with [Argon2id](https://www.argon2.com/) and AES-256-GCM. Use a [good password](https://github.com/rfjakob/gocryptfs/wiki/Password-Strength) for your gpg key.
-- Easy to use, only use one password which is called only one time.
+- Easy to use, only use one password which is called only one time [Ellyx don't use Pinentry].
 
 ## 🛠️ Project status
 
@@ -41,29 +41,13 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 - Beta
 - Release
 
-#### 🔒 Encryption
-
-I looked for a solution that does not require special permissions and ultimately chose [gocryptfs](https://nuetzlich.net/gocryptfs/). This tool has a few advantages:
-
-- Use FUSE, which allows users to mount and unmount without elevated privileges
-- Use [scrypt](https://github.com/Tarsnap/scrypt) with AES-256-GCM, protect from quantum bruteforce (depend password)
-- To myself: TODO Deal or no with the master key generate by Gocryptfs.
-
-Other options:
-
-- LUKS: complicated to configure without [root privileges](https://possiblelossofprecision.net/?p=300)
-- gpgtar: also uses GPG, so it will not work
-- EncFS: deprecated
-- EcryptFS: deprecated
-
 ## Requirements
 
     Go 1.27.4 or newer
     GNU Make
     gnupg
-    gocryptfs
 
-On Void: `sudo xbps-install -S go gnupg gocryptfs`.
+On Void: `sudo xbps-install -S go gnupg`.
 
 You also need a USB key formated to `ext4` (portals are only USB key for now):
 
@@ -80,7 +64,7 @@ parted -s -a optimal /dev/sdX mklabel gpt mkpart primary 0% 100% && mkfs.ext4 -F
 > [!WARNING]
 > The commands above will instantly and permanently erase all data on the target drive.
 
-You don't need to encrypt the key using LUKS as Ellyx use `gocryptfs`.
+You don't need to encrypt the key using LUKS as Ellyx is alrealy encrypting files.
 
 ## 📦 Install
 
@@ -103,6 +87,8 @@ ellyx --summon-select <recipient> --portal /dev/k_666
 ellyx --expulse <recipient> --portal /dev/k_666
 ellyx --dispell
 ```
+
+See the [docs/USAGE.md](https://github.com/szorfein/ellyx/blob/main/docs/USAGE.md) to see how the GNUPG managment keys is simplified.
 
 ## 🔌 Mount a (USB) portal without elevated privileges
 
