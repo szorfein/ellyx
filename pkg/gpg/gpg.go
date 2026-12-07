@@ -8,10 +8,11 @@ import (
 )
 
 type GpgKey struct {
-	KeyID     string
-	UserID    string
-	IsStub    bool
-	IsPresent bool
+	KeyID         string
+	UserID        string
+	FingerPrintID string
+	IsStub        bool
+	IsPresent     bool
 }
 
 // Would return false if no key <recipient> are found
@@ -61,6 +62,15 @@ func Check(recipient string) (*GpgKey, error) {
 					fmt.Println("-> This is a STUB key (stored on a smartcard/YubiKey).")
 					myKey.IsStub = true
 				}
+			}
+		}
+		if strings.HasPrefix(line, "fpr:") {
+			if myKey.FingerPrintID != "" {
+				continue
+			}
+			fields := strings.Split(line, ":")
+			if len(fields) > 9 {
+				myKey.FingerPrintID = fields[9]
 			}
 		}
 		if strings.HasPrefix(line, "uid:") {
