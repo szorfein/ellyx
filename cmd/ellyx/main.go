@@ -37,9 +37,11 @@ func withMaster(key string, portal string) {
 	if key == "" || portal == "" {
 		return
 	}
-	fmt.Println("Summoning master key:", key, "portal:", portal)
-	quitIfExist(key)
-	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
+	encArchive, err := gpg.FindLastMaster(key)
+	checkErr("No master archive available", err)
+
+	fmt.Println("Summoning master key:", encArchive)
+	gpg.ImportLastMaster(key, encArchive)
 }
 
 func withLesser(key string, portal string) {

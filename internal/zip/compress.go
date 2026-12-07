@@ -8,11 +8,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
 	"time"
 )
 
-// enumeration
+// Prefix enumeration
 type Prefix string
 
 const (
@@ -29,7 +28,7 @@ func parsePrefix(s string) (Prefix, error) {
 	}
 }
 
-// files := []string{"file1.txt", "file2.txt", "file3.txt", "file4.txt", "file5.txt"}
+// Compress build zip file, files := []string{"file1.txt", "file2.txt"}
 func Compress(prefix string, dir string, files []string) (archive string, err error) {
 	for _, name := range files {
 		if _, err := os.Stat(name); os.IsNotExist(err) {
@@ -65,12 +64,4 @@ func Compress(prefix string, dir string, files []string) (archive string, err er
 	}
 
 	return fullPath, nil
-}
-
-// Because the filename starts with YYYY-MM-DD, standard alphabetical sorting (sort.Strings()) will sort them from oldest to newest.︎
-// Example of sorting newest to older in your later code:
-func SortRecent(files []string) {
-	sort.Slice(files, func(i, j int) bool {
-		return files[i] > files[j] // Reverses the alphabetical sort
-	})
 }
