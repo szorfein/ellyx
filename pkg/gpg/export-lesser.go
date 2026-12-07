@@ -37,7 +37,7 @@ func ExportSubkeys(key GpgKey, subkeys string, passBytes []byte) error {
 	}
 
 	// Encrypt it
-	err = zip.Encrypt(archive, passBytes)
+	err = zip.Encrypt(archive, key.UserID, passBytes)
 	if err != nil {
 		return err
 	}

@@ -12,6 +12,9 @@ import (
 )
 
 func deleteSecretKeys(key GpgKey, passBytes []byte) error {
+	if key.IsStub {
+		return nil
+	}
 	fmt.Println(">> Deleting Secret key", key.UserID, key.KeyID)
 	cmd := exec.Command("gpg",
 		"--batch",

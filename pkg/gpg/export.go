@@ -196,7 +196,7 @@ func Expulse(key GpgKey) error {
 		return err
 	}
 
-	err = zip.Encrypt(archive, passBytes)
+	err = zip.Encrypt(archive, key.UserID, passBytes)
 	if err != nil {
 		return err
 	}
@@ -218,6 +218,8 @@ func Expulse(key GpgKey) error {
 	}
 
 	// More easy to clean now, and import via --summon
+	// Set a Stub key, GPG can't --delete-secret-keys on a stub key
+	key.IsStub = true
 	err = Clean(key, passBytes)
 	if err != nil {
 		return err

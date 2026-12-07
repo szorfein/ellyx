@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"sort"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -54,4 +56,32 @@ func DecryptFile(inputPath string, outputPath string, password []byte) error {
 
 	// 7. Write the decrypted ZIP file to disk
 	return os.WriteFile(outputPath, plaintext, 0o644)
+}
+
+func FindLastMaster(userID string) (string, error) {
+	// "ellyx@protonmail.com"
+	// dirPath := filepath.Join("/media/ellyx/", userID)
+	dirPath := filepath.Join(workdir, userID)
+
+	// Pattern to match any file containing "master" and ending with ".zip.enc"
+	pattern := filepath.Join(dirPath, "*master*.zip.enc")
+
+	// Find all matching files in the directory
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		return "", fmt.Errorf("error searching directory: %v", err)
+	}
+
+	if len(files) == 0 {
+		return "", fmt.Errorf("no master files found in the directory")
+	}
+
+	// Sort the files alphabetically.
+	// Because the filenames start with YYYY-MM-DD, this sorts them chronologically.
+	sort.Strings(files)
+
+	// The last element in the sorted slice is the most recent one
+	lastMasterFile := files[len(files)-1]
+
+	return lastMasterFile, nil
 }
