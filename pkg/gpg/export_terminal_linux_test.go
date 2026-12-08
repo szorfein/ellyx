@@ -37,7 +37,7 @@ func TestReadPasswordMaskedTerminal(t *testing.T) {
 				t.Fatalf("open PTY: %v", err)
 			}
 			master := os.NewFile(uintptr(fd), "ptmx")
-			defer master.Close()
+			defer func() { _ = master.Close() }()
 			if err := unix.IoctlSetPointerInt(fd, unix.TIOCSPTLCK, 0); err != nil {
 				t.Fatal(err)
 			}
@@ -49,7 +49,7 @@ func TestReadPasswordMaskedTerminal(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer slave.Close()
+			defer func() { _ = slave.Close() }()
 			before, err := unix.IoctlGetTermios(int(slave.Fd()), unix.TCGETS)
 			if err != nil {
 				t.Fatal(err)
@@ -61,8 +61,8 @@ func TestReadPasswordMaskedTerminal(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer resultRead.Close()
-			defer resultWrite.Close()
+			defer func() { _ = resultRead.Close() }()
+			defer func() { _ = resultWrite.Close() }()
 
 			cmd := exec.Command(os.Args[0], "-test.run=^TestReadPasswordMaskedTerminal$")
 			cmd.Env = append(os.Environ(), "ELLYX_PASSWORD_TEST_HELPER=1")

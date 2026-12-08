@@ -45,7 +45,7 @@ func TestReadPasswordMaskedRejectsNonTerminal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer input.Close()
+	defer func() { _ = input.Close() }()
 	if _, err := input.WriteString("secret\n"); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestReadPasswordMaskedRejectsNonTerminal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer output.Close()
+	defer func() { _ = output.Close() }()
 	stdin, stdout := os.Stdin, os.Stdout
 	os.Stdin, os.Stdout = input, output
 	defer func() { os.Stdin, os.Stdout = stdin, stdout }()
