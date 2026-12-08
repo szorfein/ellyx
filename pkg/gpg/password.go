@@ -18,10 +18,12 @@ func ReadPasswordMasked(prompt string) (password []byte, err error) {
 		return nil, err
 	}
 
+	// Put the terminal in raw mode (disables default line buffering and echo)
 	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
 	if err != nil {
 		return nil, fmt.Errorf("failed to set raw mode: %w", err)
 	}
+	// Ensure we restore the terminal state when the function exits
 	defer func() {
 		if restoreErr := term.Restore(int(os.Stdin.Fd()), oldState); restoreErr != nil {
 			clear(password)
@@ -43,6 +45,7 @@ func readPasswordMasked(input io.Reader, output io.Writer) (password []byte, err
 	var buf [1]byte
 	defer clear(buf[:])
 	for {
+		// Read exactly one byte at a time
 		n, readErr := input.Read(buf[:])
 		if n == 0 {
 			if readErr != nil {
@@ -63,6 +66,7 @@ func readPasswordMasked(input io.Reader, output io.Writer) (password []byte, err
 			if len(password) > 0 {
 				password[len(password)-1] = 0
 				password = password[:len(password)-1]
+				// Terminal trick: move cursor back, print space (erases '*'), move back again
 				_, err = fmt.Fprint(output, "\b \b")
 			}
 		default: // Any other printable character
