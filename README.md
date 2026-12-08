@@ -24,16 +24,16 @@ GPG-managed secrets require your private key to be available first, including fo
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
 
 > [!WARNING]
-> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (ALPHA Stage).
+> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (alpha stage).
 
 ## ✨ Features
 
 - Private-key backup and recovery with encryption
-- Easier key management, which help you to create and use short-lived subkeys (three months or less)
+- Easier key management to help you create and use short-lived subkeys (three months or less)
 - Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
 - Udev can automount your USB drive with generated rules `ellyx --help-udev`
-- Protected againt's quantum bruteforce with [Argon2id](https://www.argon2.com/) and AES-256-GCM. Use a [good password](https://github.com/rfjakob/gocryptfs/wiki/Password-Strength) for your gpg key.
-- Easy to use, only use one password which is called only one time [Ellyx don't use Pinentry].
+- Protect your keys against quantum brute-force attacks with [Argon2id](https://www.argon2.com/) and AES-256-GCM. Use a [strong password](https://github.com/rfjakob/gocryptfs/wiki/Password-Strength) for your GPG key.
+- Easy to use: enter your password only once. Ellyx does not use pinentry.
 
 ## 🛠️ Project status
 
@@ -49,7 +49,7 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 
 On Void: `sudo xbps-install -S go gnupg`.
 
-You also need a USB key formated to `ext4` (portals are only USB key for now):
+You also need a USB drive formatted as `ext4` (USB portals are currently supported only on USB drives):
 
 ```sh
 wipefs -a /dev/sdX && mkfs.ext4 -F /dev/sdX
@@ -64,7 +64,7 @@ parted -s -a optimal /dev/sdX mklabel gpt mkpart primary 0% 100% && mkfs.ext4 -F
 > [!WARNING]
 > The commands above will instantly and permanently erase all data on the target drive.
 
-You don't need to encrypt the key using LUKS as Ellyx is alrealy encrypting files.
+You don't need to encrypt the USB drive with LUKS because Ellyx already encrypts the files.
 
 ## 📦 Install
 
@@ -88,7 +88,7 @@ ellyx --expulse <recipient> --portal /dev/k_666
 ellyx --dispell
 ```
 
-See the [docs/USAGE.md](https://github.com/szorfein/ellyx/blob/main/docs/USAGE.md) to see how the GNUPG managment keys is simplified.
+See the [docs/USAGE.md](https://github.com/szorfein/ellyx/blob/main/docs/USAGE.md) to learn how Ellyx simplifies GnuPG key management.
 
 ## 🔌 Mount a (USB) portal without elevated privileges
 
@@ -97,6 +97,6 @@ ellyx --help-udev --portal /dev/k_666
 generated file >> /tmp/udev-rules
 ```
 
-Save it as /etc/udev/rules.d/99-unlock-lucks.rules, then reload all udev rules with:
+Save the generated rules as `/etc/udev/rules.d/99-unlock-lucks.rules`, then reload udev rules with:
 
     # udevadm control --reload-rules
