@@ -69,6 +69,17 @@ func ImportLastMaster(userID string, lastMasterPath string) error {
 	}
 	defer func() { _ = os.RemoveAll(tempDir) }()
 
+	// Clean older key if present
+	findKey, err := Check(userID)
+	if err != nil {
+		return err
+	}
+
+	err = Clean(*findKey, password)
+	if err != nil {
+		return err
+	}
+
 	decryptTo := filepath.Join(tempDir, decFile)
 
 	err = zip.DecryptFile(lastMasterPath, decryptTo, password)
@@ -84,6 +95,70 @@ func ImportLastMaster(userID string, lastMasterPath string) error {
 
 	// Importing keys
 	secretKey, publicKey, _ := keysPath(tempDir)
+	err = Import(userID, secretKey, password)
+	if err != nil {
+		return err
+	}
+
+	err = Import(userID, publicKey, password)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func ImportLesserKey(userID string, archivePath string) error {
+	decFile := "archive_decrypted.zip"
+	password, err := ReadPasswordMasked("Enter GPG Passphrase: ")
+	if err != nil {
+		return fmt.Errorf("failed to read password: %v", err)
+	}
+
+	// Print a newline because ReadPassword doesn't echo the 'Enter' key press
+	fmt.Println()
+
+	// IMPORTANT: Wipe the password from memory when the function exits
+	defer func() {
+		for i := range password {
+			password[i] = 0 // Overwrite with zeros
+		}
+	}()
+
+	tempDir, err := os.MkdirTemp("", "ellyx")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(tempDir) }()
+
+	// Clean older key if present
+	findKey, err := Check(userID)
+	if err != nil {
+		return err
+	}
+
+	err = Clean(*findKey, password)
+	if err != nil {
+		return err
+	}
+
+	decryptTo := filepath.Join(tempDir, decFile)
+
+	err = zip.DecryptFile(archivePath, decryptTo, password)
+	if err != nil {
+		return fmt.Errorf("decryption failed: %v", err)
+	}
+
+	// zipFilePath := decryptTo // extractToDir := tempDir
+	err = zip.Unzip(decryptTo, tempDir)
+	if err != nil {
+		return fmt.Errorf("error unzipping: %v", err)
+	}
+
+	// Importing keys
+	secretKey := filepath.Join(tempDir, "secret-lesser.key")
+	publicKey := filepath.Join(tempDir, "public-lesser.key")
+
 	err = Import(userID, secretKey, password)
 	if err != nil {
 		return err

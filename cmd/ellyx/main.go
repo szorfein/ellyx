@@ -34,11 +34,12 @@ func quitIfExist(recipient string) {
 	}
 }
 
-func withMaster(key string, portal string) {
-	if key == "" || portal == "" {
+func withMaster(key string) {
+	if key == "" {
 		return
 	}
-	encArchive, err := zip.FindLastMaster(key)
+
+	encArchive, err := zip.FindLastArchive(key, "master")
 	checkErr("No master archive available", err)
 
 	fmt.Println("Summoning master key:", encArchive)
@@ -46,20 +47,23 @@ func withMaster(key string, portal string) {
 	checkErr("", err)
 }
 
-func withLesser(key string, portal string) {
-	if key == "" || portal == "" {
+func withLesser(key string) {
+	if key == "" {
 		return
 	}
-	fmt.Println("Summoning lesser key:", key, "portal:", portal)
-	quitIfExist(key)
-	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
+	encArchive, err := zip.FindLastArchive(key, "lesser")
+	checkErr("No lesser archive available", err)
+
+	fmt.Println("Summoning lesser key:", key)
+	err = gpg.ImportLesserKey(key, encArchive)
+	checkErr("", err)
 }
 
-func withExpulse(key string, portal string) {
-	if key == "" || portal == "" {
+func withExpulse(key string) {
+	if key == "" {
 		return
 	}
-	fmt.Println("Expulsing key:", key, "portal:", portal)
+	fmt.Println("Expulsing key:", key)
 	status, err := gpg.Check(key)
 	checkErr("", err)
 
@@ -71,13 +75,14 @@ func withExpulse(key string, portal string) {
 	checkErr("", err)
 }
 
-func withSelect(key string, portal string) {
-	if key == "" || portal == "" {
+func withSelect(key string) {
+	if key == "" {
 		return
 	}
-	fmt.Println("Select your key from:", key, "portal:", portal)
+	fmt.Println("Select your key from:", key)
 	quitIfExist(key)
-	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
+
+	fmt.Printf("No key present %s...\n", key)
 }
 
 func cleanPortal(clean bool, portal string) {
@@ -142,10 +147,10 @@ func main() {
 	checkCommands()
 	fmt.Printf(" [Ok]\n")
 
-	withMaster(*mkey, *port)
-	withLesser(*lkey, *port)
-	withExpulse(*expl, *port)
-	withSelect(*choo, *port)
+	withMaster(*mkey)
+	withLesser(*lkey)
+	withExpulse(*expl)
+	withSelect(*choo)
 	cleanPortal(*disp, *port)
 	genUdev(*hude, *port)
 
