@@ -27,7 +27,7 @@ const (
 	//argonMemory  = 64 * 1024 // 64 MB memory cost
 	argonMemory  = 256 * 1024 // 64 MB memory cost
 	argonThreads = 4          // Degree of parallelism
-	//workdir = "/media/ellyx"
+	//workdir      = "/media/ellyx"
 	workdir = "/tmp/ellyx"
 )
 

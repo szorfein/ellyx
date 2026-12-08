@@ -1,6 +1,8 @@
 ## Create a fresh GPG Key
 
+```sh
 gpg --full-generate-key
+```
 
 ```output
 Please select what kind of key you want:
@@ -45,11 +47,13 @@ First thing to do is the configuration for your USB Key
 
 ### Udev
 
+Let's Ellyx generate the configuration for udev.
+
 ```sh
-ellyx --help-conf /dev/sdc
+ellyx --create-portal /dev/sdc
 ```
 
-Reload udev, Plug your USB key and ensure is key is mounted
+Copy the files to the right place, reload udev. Unplug and Plug your USB key, verify that the key is mounted:
 
 ```sh
 ls /media/ellyx
@@ -60,7 +64,7 @@ ls /media/ellyx
 Next, we going to create two archives `master` and `lesser` from your keys
 
 ```sh
-ellyx --expulse alice@example.com --portal /dev/sdc
+ellyx --expulse alice@example.com
 ```
 
 The /media/ellyx mountpoint will be populate with two new archive
@@ -104,6 +108,8 @@ alice@example.com
 └── 2026-12-06_master-keys.zip.enc
 └── 2026-12-06_lesser-keys.zip.enc
 ```
+
+And reimport a lesser key.
 
 ### Unplug the USB key
 
