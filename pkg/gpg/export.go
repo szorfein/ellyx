@@ -4,15 +4,12 @@ package gpg
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 
 	"ellyx/internal/zip"
-
-	"golang.org/x/term"
 )
 
 func exportPublicKey(keyID, outputPath string) error {
@@ -227,26 +224,4 @@ func Expulse(key GpgKey) error {
 	}
 
 	return nil
-}
-
-// ReadPasswordMasked reads a password from stdin, printing '*' for each byte.
-// The caller should clear the returned bytes when they are no longer needed.
-func ReadPasswordMasked(prompt string) (password []byte, err error) {
-	if _, err := fmt.Print(prompt); err != nil {
-		return nil, err
-	}
-
-	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
-	if err != nil {
-		return nil, fmt.Errorf("failed to set raw mode: %w", err)
-	}
-	defer func() {
-		if restoreErr := term.Restore(int(os.Stdin.Fd()), oldState); restoreErr != nil {
-			clear(password)
-			password = nil
-			err = errors.Join(err, fmt.Errorf("failed to restore terminal: %w", restoreErr))
-		}
-	}()
-
-	return readPasswordMasked(os.Stdin, os.Stdout)
 }
