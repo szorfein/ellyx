@@ -160,7 +160,7 @@ func writeFileAtomic(outputPath string, data []byte, mode os.FileMode) error {
 		return err
 	}
 	tmpPath := tmp.Name()
-	defer os.Remove(tmpPath)
+	defer func() { _ = os.Remove(tmpPath) }()
 
 	if err := tmp.Chmod(mode); err != nil {
 		_ = tmp.Close()
