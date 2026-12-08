@@ -58,13 +58,18 @@ func DecryptFile(inputPath string, outputPath string, password []byte) error {
 	return os.WriteFile(outputPath, plaintext, 0o644)
 }
 
-func FindLastMaster(userID string) (string, error) {
+func FindLastArchive(userID string, search string) (string, error) {
 	// "ellyx@protonmail.com"
 	// dirPath := filepath.Join("/media/ellyx/", userID)
 	dirPath := filepath.Join(workdir, userID)
+	prefix, err := parsePrefix(search)
+	if err != nil {
+		return "", err
+	}
 
+	globPattern := "*" + prefix + "*.zip.enc" // e.g: "*master*.zip.enc"
 	// Pattern to match any file containing "master" and ending with ".zip.enc"
-	pattern := filepath.Join(dirPath, "*master*.zip.enc")
+	pattern := filepath.Join(dirPath, string(globPattern))
 
 	// Find all matching files in the directory
 	files, err := filepath.Glob(pattern)
