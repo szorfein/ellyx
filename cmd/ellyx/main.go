@@ -7,6 +7,7 @@ import (
 
 	"ellyx/internal/app"
 	"ellyx/internal/tools"
+	"ellyx/internal/zip"
 	"ellyx/pkg/generate"
 	"ellyx/pkg/gpg"
 )
@@ -37,9 +38,12 @@ func withMaster(key string, portal string) {
 	if key == "" || portal == "" {
 		return
 	}
-	fmt.Println("Summoning master key:", key, "portal:", portal)
-	quitIfExist(key)
-	fmt.Printf("No key present, checking the key on portal %s...\n", portal)
+	encArchive, err := zip.FindLastMaster(key)
+	checkErr("No master archive available", err)
+
+	fmt.Println("Summoning master key:", encArchive)
+	err = gpg.ImportLastMaster(key, encArchive)
+	checkErr("", err)
 }
 
 func withLesser(key string, portal string) {

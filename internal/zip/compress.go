@@ -8,11 +8,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
 	"time"
 )
 
-// enumeration
+// Prefix enumeration
 type Prefix string
 
 const (
@@ -29,23 +28,24 @@ func parsePrefix(s string) (Prefix, error) {
 	}
 }
 
-// files := []string{"file1.txt", "file2.txt", "file3.txt", "file4.txt", "file5.txt"}
-func Compress(prefix string, files []string) error {
+// Compress build zip file, files := []string{"file1.txt", "file2.txt"}
+func Compress(prefix string, dir string, files []string) (archive string, err error) {
 	for _, name := range files {
 		if _, err := os.Stat(name); os.IsNotExist(err) {
-			return fmt.Errorf("compress archive with file %s, not exist", name)
+			return "", fmt.Errorf("compress archive with file %s, not exist", name)
 		}
 	}
 
 	parsedPrefix, err := parsePrefix(prefix)
 	if err != nil {
-		return fmt.Errorf("invalid prefix %s", prefix)
+		return "", fmt.Errorf("invalid prefix %s", prefix)
 	}
 	// 1. Create the dynamic filename (e.g., "2026-12-05_archive.zip")
 	archiveName := time.Now().Format("2006-01-02") + "_" + string(parsedPrefix) + "-archive.zip"
+	fullPath := filepath.Join(dir, archiveName)
 
 	// 2. Create the output zip file
-	out, _ := os.Create(archiveName)
+	out, _ := os.Create(fullPath)
 	defer func() { _ = out.Close() }()
 
 	// 2. Create the zip writer
@@ -58,17 +58,10 @@ func Compress(prefix string, files []string) error {
 		dst, _ := zw.Create(filepath.Base(name))
 		_, err := io.Copy(dst, src)
 		if err != nil {
-			return err
+			return "", err
 		}
 		_ = src.Close() // Close immediately to prevent file descriptor leaks
 	}
-	return nil
-}
 
-// Because the filename starts with YYYY-MM-DD, standard alphabetical sorting (sort.Strings()) will sort them from oldest to newest.︎
-// Example of sorting newest to older in your later code:
-func SortRecent(files []string) {
-	sort.Slice(files, func(i, j int) bool {
-		return files[i] > files[j] // Reverses the alphabetical sort
-	})
+	return fullPath, nil
 }
