@@ -21,10 +21,10 @@ Manage your secret GPG keys through portals.
 
 GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like Duplicity, pass, and gopass. Restoring it from an rsync backup can be slow and requires export and import scripting.
 
-With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal /dev/sdc`, and enter your password to import your keys.
+With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient>`, and enter your password to import your keys.
 
 > [!WARNING]
-> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (alpha stage).
+> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (beta stage).
 
 ## ✨ Features
 
@@ -37,8 +37,8 @@ With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient> --portal
 
 ## 🛠️ Project status
 
-- Alpha (current stage)
-- Beta
+- Alpha
+- Beta (current stage)
 - Release
 
 ## Requirements
@@ -81,11 +81,11 @@ Linux binaries for amd64 and arm64 are also available as archives in GitHub [Rel
 
 ```sh
 ellyx --help
-ellyx --summon-master <recipient> --portal /dev/k_666
-ellyx --summon-lesser <recipient> --portal /dev/k_666
-ellyx --summon-select <recipient> --portal /dev/k_666
-ellyx --expulse <recipient> --portal /dev/k_666
-ellyx --dispell
+ellyx --summon-master <recipient>
+ellyx --summon-lesser <recipient>
+ellyx --summon-select <recipient>
+ellyx --expulse <recipient>
+ellyx --dispell <recipient>
 ```
 
 See the [docs/USAGE.md](https://github.com/szorfein/ellyx/blob/main/docs/USAGE.md) to learn how Ellyx simplifies GnuPG key management.
@@ -93,7 +93,7 @@ See the [docs/USAGE.md](https://github.com/szorfein/ellyx/blob/main/docs/USAGE.m
 ## 🔌 Mount a (USB) portal without elevated privileges
 
 ```sh
-ellyx --help-udev --portal /dev/k_666
+ellyx --create-portal /dev/k_666
 generated file >> /tmp/udev-rules
 ```
 

@@ -107,8 +107,8 @@ func scriptUdev(portal string) {
 	checkErr("", err)
 }
 
-func genUdev(gen bool, portal string) {
-	if !gen || portal == "" {
+func genUdev(portal string) {
+	if portal == "" {
 		return
 	}
 
@@ -140,7 +140,7 @@ func main() {
 	expl := flag.String("expulse", "", "Expulse key recipient to portal")
 	port := flag.String("portal", "", "Device portal to use")
 	disp := flag.Bool("dispell", false, "Clean portal")
-	hude := flag.Bool("help-udev", false, "Generate udev rule to use")
+	hude := flag.String("create-portal", "", "Generate udev rule to <path device>")
 	flag.Parse()
 
 	fmt.Printf(">> Checking if command are installed: gpg...")
@@ -152,7 +152,7 @@ func main() {
 	withExpulse(*expl)
 	withSelect(*choo)
 	cleanPortal(*disp, *port)
-	genUdev(*hude, *port)
+	genUdev(*hude)
 
 	fmt.Printf("\nEllyx v%s\n", app.Version())
 	os.Exit(0)
