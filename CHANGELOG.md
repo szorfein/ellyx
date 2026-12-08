@@ -1,20 +1,22 @@
 # Changelog
 
-All commits on `devel`, ordered by author date (oldest first).
+All commits, ordered by author date (oldest first).
+
+## Nov. 2026
 
 - 2026-11-24 — [Initial commit](https://github.com/szorfein/ellyx/commit/ece9b45d6467224913aab3a26d0710e2bceea30f)
 - 2026-11-25 — [add icon](https://github.com/szorfein/ellyx/commit/e4fe79bdb4d07e4b7194b062209f15e96e25729c)
 - 2026-11-26 — [base app](https://github.com/szorfein/ellyx/commit/81a2c0184377f6309bc178cc9173abb58963c541)
 - 2026-11-27 — [logos to choose](https://github.com/szorfein/ellyx/commit/810091552bbcbb6602db49fd254f8b88322d0a36)
 - 2026-11-28 — [readme - install](https://github.com/szorfein/ellyx/commit/60bc586dbb829cacf32791e01739afa6e8b081e8)
-- 2026-11-28 — [Add build workflow for main /  / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/ed6999d8de63bf5a792bb534f1c6e33c11c21e18)
+- 2026-11-28 — [Add build workflow for main / / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/ed6999d8de63bf5a792bb534f1c6e33c11c21e18)
 - 2026-11-28 — [docs: correct README grammar](https://github.com/szorfein/ellyx/commit/3c6770493c3cdf8c3eecd311d440cdba977cb7f8)
 - 2026-11-28 — [docs: shorten README introduction](https://github.com/szorfein/ellyx/commit/1fc611cecf4a181a9f047cc6194f484f86efbb7b)
-- 2026-11-28 — [docs: add icon to README title /  / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/a7a95178b09c0974acea31dfb3ad27aec7770912)
-- 2026-11-28 — [docs: add icons to README headings /  / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/83e73a13c0696bc2f72be77d3e1c29d5f2f1758d)
+- 2026-11-28 — [docs: add icon to README title / / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/a7a95178b09c0974acea31dfb3ad27aec7770912)
+- 2026-11-28 — [docs: add icons to README headings / / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/83e73a13c0696bc2f72be77d3e1c29d5f2f1758d)
 - 2026-11-28 — [Merge remote-tracking branch 'origin/docs/readme-grammar-only'](https://github.com/szorfein/ellyx/commit/ccbed6081765d7a1a9edaa69f0c33d4ba36d4287)
 - 2026-11-28 — [Merge remote-tracking branch 'origin/ci/build-ellyx-main'](https://github.com/szorfein/ellyx/commit/1a501002f80133a660a9135c04e18758ec9981b3)
-- 2026-11-28 — [Build release archives for version tags /  / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/463cb199e1c81aebc8772327babb1c9232ecd013)
+- 2026-11-28 — [Build release archives for version tags / / Co-authored-by: copilot-swe-agent\[bot\] <198982749+Copilot@users.noreply.github.com>](https://github.com/szorfein/ellyx/commit/463cb199e1c81aebc8772327babb1c9232ecd013)
 - 2026-11-28 — [Merge remote-tracking branch 'origin/build/go-release'](https://github.com/szorfein/ellyx/commit/40b836ccd550cb55a100736b4fafbac9338a3aaf)
 - 2026-11-29 — [base for the CLI with flag](https://github.com/szorfein/ellyx/commit/93ce0b1fa14ab70534044ed7cddcc7f25f7cfd50)
 - 2026-11-29 — [option for generate udev](https://github.com/szorfein/ellyx/commit/b822b02782d63b71085a593ce3378262b7b6722e)
@@ -23,6 +25,9 @@ All commits on `devel`, ordered by author date (oldest first).
 - 2026-11-30 — [Merge branch 'which' into devel](https://github.com/szorfein/ellyx/commit/694f2d644078fc5f8080eb25d2586156b07d647b)
 - 2026-11-30 — [update to 0.5.0](https://github.com/szorfein/ellyx/commit/356ec7c04127e1d35a66b0522349d2f371bda6b8)
 - 2026-11-30 — [Merge branch '0.5.0' into devel](https://github.com/szorfein/ellyx/commit/87c0ade8337c36d4b18b9304231ac4f9ff1cd68a)
+
+## Dec. 2026
+
 - 2026-12-01 — [add gpg.check](https://github.com/szorfein/ellyx/commit/b1528d694c710a72f8d60777f1181b3dbbe60e1b)
 - 2026-12-01 — [add a GpgKey struct](https://github.com/szorfein/ellyx/commit/ab5d54f92d8f83df09df6742f4acce0fc0787ed3)
 - 2026-12-02 — [generate mount script](https://github.com/szorfein/ellyx/commit/498157bbfc0a1084b084a3f482532ed7cef98f6f)
