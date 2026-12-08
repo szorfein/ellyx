@@ -1,4 +1,4 @@
-## Create a fresh GPG Key
+## Create a fresh GPG key
 
 ```sh
 gpg --full-generate-key
@@ -29,7 +29,7 @@ You selected this USER-ID:
 Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? O
 ```
 
-Which create your keys [S]ign, [C]apability and for [E]ncrypt.
+This creates a key with [S]igning and [E]ncryption capabilities.
 
 ```output
 pub   ed25519/0xAIRIJAIJRIJIFJJF 2026-12-06 [SC] [expires: 2031-12-05]
@@ -39,21 +39,21 @@ sub   cv25519/0x1FFAJIGIIIERIJIA 2026-12-06 [E] [expires: 2031-12-05]
       CIOAHGIAOHOHHHCHCHCOIHOAIHOAIHOIHIEHIHHA
 ```
 
-You can call this key using `alice@example.com`
+You can refer to this key using `alice@example.com`.
 
 ## Ellyx
 
-First thing to do is the configuration for your USB Key
+First, configure your USB key.
 
 ### Udev
 
-Let's Ellyx generate the configuration for udev.
+Let Ellyx generate the udev configuration.
 
 ```sh
 ellyx --create-portal /dev/sdc
 ```
 
-Copy the files to the right place, reload udev. Unplug and Plug your USB key, verify that the key is mounted:
+Copy the files to the appropriate location, reload udev, and unplug and reconnect your USB key. Verify that the key is mounted:
 
 ```sh
 ls /media/ellyx
@@ -61,13 +61,13 @@ ls /media/ellyx
 
 ### Expulse
 
-Next, we going to create two archives `master` and `lesser` from your keys
+Next, create the `master` and `lesser` archives from your keys:
 
 ```sh
 ellyx --expulse alice@example.com
 ```
 
-The /media/ellyx mountpoint will be populate with two new archive
+The `/media/ellyx` mount point will contain two new archives:
 
 ```sh
 tree /media/ellyx
@@ -78,7 +78,7 @@ alice@example.com
 
 ### Import the lesser
 
-Always keep your master key offline, even encrypted with Ellyx. Import the lesser on every computer which need GPG
+Always keep your master key offline, even when it is encrypted with Ellyx. Import the lesser key on every computer that needs GPG:
 
 ```sh
 ellyx --summon-lesser alice@example.com
@@ -86,19 +86,19 @@ ellyx --summon-lesser alice@example.com
 
 ### Import the master
 
-When you need to change your password, add new keys, update expired keys, create a certificate, etc... You need your master key
+When you need to change your password, add or update keys, create a certificate, or perform another management operation, use your master key:
 
 ```sh
 ellyx --summon-master alice@example.com
 ```
 
-Make all the modification you need and `expulse` the key again
+Make all the necessary changes, then expulse the key again:
 
 ```sh
 ellyx --expulse alice@example.com
 ```
 
-Which create two new archives (if the date is different)
+This creates two new archives when the date is different:
 
 ```sh
 tree /media/ellyx
@@ -109,8 +109,8 @@ alice@example.com
 └── 2026-12-06_lesser-keys.zip.enc
 ```
 
-And reimport a lesser key.
+Re-import the lesser key afterward.
 
 ### Unplug the USB key
 
-Unplug your key when finish to use Ellyx.
+Unplug the key when you finish using Ellyx.
