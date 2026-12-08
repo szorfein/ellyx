@@ -27,6 +27,8 @@ const (
 	//argonMemory  = 64 * 1024 // 64 MB memory cost
 	argonMemory  = 256 * 1024 // 64 MB memory cost
 	argonThreads = 4          // Degree of parallelism
+	//workdir = "/media/ellyx"
+	workdir = "/tmp/ellyx"
 )
 
 // EncryptFile encrypts a file (like a .zip) using Argon2id and AES-256-GCM
@@ -87,15 +89,22 @@ func encryptFile(inputPath string, outputPath string, password []byte) error {
 	return nil
 }
 
-func Encrypt(srcArchive string, password []byte) error {
+func Encrypt(srcArchive string, userID string, password []byte) error {
 	zipFile := srcArchive
 	encFile := filepath.Base(srcArchive) + ".enc"
+	destDir := filepath.Join(workdir, userID)
+	destFullPath := filepath.Join(destDir, encFile)
+
+	if err := os.MkdirAll(destDir, os.ModePerm); err != nil {
+		return err
+	}
 
 	fmt.Println("Encrypting ZIP file...")
-	err := encryptFile(zipFile, encFile, password)
+	err := encryptFile(zipFile, destFullPath, password)
 	if err != nil {
 		return fmt.Errorf("encryption failed: %v", err)
 	}
-	fmt.Println("Encryption successful! Saved to:", encFile)
+
+	fmt.Println("Encryption successful! Saved to:", destFullPath)
 	return nil
 }

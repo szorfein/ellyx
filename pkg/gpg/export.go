@@ -141,6 +141,7 @@ func expulseSecrets(key GpgKey, secretKey string, secretSubKey string, passBytes
 	return nil
 }
 
+// keysPath return keys path from a tmpdir
 func keysPath(tempDir string) (sec string, pub string, sub string) {
 	sec = filepath.Join(tempDir, "myprivatekeys.asc")
 	pub = filepath.Join(tempDir, "mypublic.asc")
@@ -195,7 +196,7 @@ func Expulse(key GpgKey) error {
 		return err
 	}
 
-	err = zip.Encrypt(archive, passBytes)
+	err = zip.Encrypt(archive, key.UserID, passBytes)
 	if err != nil {
 		return err
 	}
@@ -206,12 +207,20 @@ func Expulse(key GpgKey) error {
 		return err
 	}
 
-	err = Import(key, subKeys, passBytes)
+	err = Import(key.UserID, subKeys, passBytes)
 	if err != nil {
 		return err
 	}
 
 	err = ExportSubkeys(key, subKeys, passBytes)
+	if err != nil {
+		return err
+	}
+
+	// More easy to clean now, and import via --summon
+	// Set a Stub key, GPG can't --delete-secret-keys on a stub key
+	key.IsStub = true
+	err = Clean(key, passBytes)
 	if err != nil {
 		return err
 	}
