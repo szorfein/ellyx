@@ -82,6 +82,9 @@ Always keep your master key offline, even when it is encrypted with Ellyx. Impor
 
 ```sh
 ellyx --summon-lesser alice@example.com
+gpg --edit-key alice@example.com
+> trust
+> quit
 ```
 
 ### Import the master

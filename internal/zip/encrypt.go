@@ -28,8 +28,8 @@ const (
 	//argonMemory  = 64 * 1024 // 64 MB memory cost
 	argonMemory  = 256 * 1024 // 64 MB memory cost
 	argonThreads = 4          // Degree of parallelism
-	//workdir      = "/media/ellyx"
-	workdir = "/tmp/ellyx"
+	workdir      = "/media/ellyx"
+	//workdir = "/tmp/ellyx"
 )
 
 // EncryptFile encrypts a file (like a .zip) using Argon2id and AES-256-GCM

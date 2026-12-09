@@ -19,27 +19,20 @@
 Manage your secret GPG keys through portals.
 </div>
 
-GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like Duplicity, pass, and gopass. Restoring it from an rsync backup can be slow and requires export and import scripting.
+GPG-managed secrets require your private key to be available first, including for private Git repositories and tools like [Duplicity](https://duplicity.gitlab.io/), [Pass](https://www.passwordstore.org/), and [gopass](https://www.gopass.pw/). Restoring it from an rsync backup can be slow and requires export and import scripting.
 
 With Ellyx, plug in a USB drive, run `ellyx --summon-lesser <recipient>`, and enter your password to import your keys.
 
-> [!WARNING]
-> Ellyx does not currently back up, encrypt, or restore keys. Do not rely on it to protect or recover key material (beta stage).
+Consider a "Portal" as an ephemeral location, only USB keys are supported for now.
 
 ## ✨ Features
 
 - Private-key backup and recovery with encryption
 - Easier key management to help you create and use short-lived subkeys (three months or less)
 - Create "lesser keys" for everyday use (with `sec#`, also called `stub` or `shadow` keys)
-- Udev can automount your USB drive with generated rules `ellyx --help-udev`
+- Udev can automount your USB drive with generated rules `ellyx --create-portal <usb-path>`
 - Protect your keys against quantum brute-force attacks with [Argon2id](https://www.argon2.com/) and AES-256-GCM. Use a [strong password](https://github.com/rfjakob/gocryptfs/wiki/Password-Strength) for your GPG key.
 - Easy to use: enter your password only once. Ellyx does not use pinentry.
-
-## 🛠️ Project status
-
-- Alpha
-- Beta (current stage)
-- Release
 
 ## Requirements
 
