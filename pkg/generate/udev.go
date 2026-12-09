@@ -96,9 +96,11 @@ func validUSBID(id string) bool {
 		return false
 	}
 	for _, char := range id {
-		if !('0' <= char && char <= '9') &&
-			!('a' <= char && char <= 'f') &&
-			!('A' <= char && char <= 'F') {
+		switch {
+		case '0' <= char && char <= '9',
+			'a' <= char && char <= 'f',
+			'A' <= char && char <= 'F':
+		default:
 			return false
 		}
 	}
