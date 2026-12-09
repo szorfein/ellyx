@@ -1,3 +1,5 @@
+// Package generate
+// This part generate udev rule for usb key
 package generate
 
 import (
@@ -7,6 +9,8 @@ import (
 	"strings"
 	"text/template"
 )
+
+const udevRulePath = "/tmp/99-usb-automount-ellyx.rules"
 
 type UdevConfig struct {
 	VID string
@@ -19,21 +23,23 @@ ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ATTRS{idVendor}=="{{
 ACTION=="remove", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ATTRS{idVendor}=="{{.VID}}", ATTRS{idProduct}=="{{.PID}}", RUN+="/usr/local/bin/usb-umount.sh %k"
 `
 
-// if permission error (read /sys), you should add user in special group (disk?)
-// TODO check permission error and return an fmt.Errorf
+// Udev reading /sys/block
 // Other solution to detect vendorId and productId is to use https://github.com/jaypipes/ghw
 func Udev(portal string) error {
 	devName := filepath.Base(portal)
 	sysBlockPath := filepath.Join("/sys/block", devName)
 
 	// Check if the device exists
-	if _, err := os.Stat(sysBlockPath); os.IsNotExist(err) {
-		return fmt.Errorf("device /dev/%s does not exist", devName)
+	if _, err := os.Stat(sysBlockPath); err != nil {
+		if os.IsNotExist(err) {
+			return fmt.Errorf("device /dev/%s does not exist", devName)
+		}
+		return fmt.Errorf("failed to inspect device /dev/%s: %w", devName, err)
 	}
 
 	// Get USB VID and PID (Only works if the drive is connected via USB)
 	vid, pid := getUSBIDs(sysBlockPath)
-	if vid == "" && pid == "" {
+	if !validUSBID(vid) || !validUSBID(pid) {
 		return fmt.Errorf("not a USB device (or USB IDs not exposed in sysfs)")
 	}
 
@@ -42,34 +48,65 @@ func Udev(portal string) error {
 		PID: pid,
 	}
 
-	tmpl, err := template.New("udev_rule").Parse(udevRuleTemplate)
-	if err != nil {
-		return fmt.Errorf("failed to parse template: %v", err)
+	if err := writeUdevRule(udevRulePath, config); err != nil {
+		return err
 	}
 
-	scriptPath := "/tmp/99-usb-automount-ellyx.rules"
-	file, err := os.Create(scriptPath)
+	fmt.Printf(">> Successfully generated udev rules for Ellyx at %s\n", udevRulePath)
+	fmt.Println("Copy this file at /etc/udev/rules.d/")
+	return nil
+}
+
+func writeUdevRule(outputPath string, config UdevConfig) error {
+	if !validUSBID(config.VID) || !validUSBID(config.PID) {
+		return fmt.Errorf("invalid USB vendor or product ID")
+	}
+
+	tmpl, err := template.New("udev_rule").Parse(udevRuleTemplate)
+	if err != nil {
+		return fmt.Errorf("failed to parse template: %w", err)
+	}
+
+	file, err := os.CreateTemp(filepath.Dir(outputPath), ".99-usb-automount-ellyx-*.rules")
 	if err != nil {
 		return fmt.Errorf("failed to create file: %v", err)
 	}
-
-	defer func() { _ = file.Close() }()
-
-	if err := file.Chmod(0o644); err != nil {
-		return fmt.Errorf("failed to chmod file: %v", err)
-	}
+	tempPath := file.Name()
+	defer func() { _ = os.Remove(tempPath) }()
 
 	if err := tmpl.Execute(file, config); err != nil {
-		return fmt.Errorf("failed to execute template: %v", err)
+		_ = file.Close()
+		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	fmt.Printf(">> Successfully generated udev rules for Ellyx at %s\n", scriptPath)
-	fmt.Println("Copy this file at /etc/udev/rules.d/")
+	if err := file.Chmod(0o644); err != nil {
+		_ = file.Close()
+		return fmt.Errorf("failed to chmod file: %w", err)
+	}
+	if err := file.Close(); err != nil {
+		return fmt.Errorf("failed to close file: %w", err)
+	}
+	if err := os.Rename(tempPath, outputPath); err != nil {
+		return fmt.Errorf("failed to replace udev rules file: %w", err)
+	}
 
-	//fmt.Printf("\n--- USB Identity (If applicable) ---\n")
-	//fmt.Printf("USB Vendor ID:  %s\n", vid)
-	//fmt.Printf("USB Product ID: %s\n", pid)
 	return nil
+}
+
+func validUSBID(id string) bool {
+	if len(id) != 4 {
+		return false
+	}
+	for _, char := range id {
+		switch {
+		case '0' <= char && char <= '9',
+			'a' <= char && char <= 'f',
+			'A' <= char && char <= 'F':
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // getUSBIDs walks up the sysfs tree to find the parent USB device and reads its IDs
@@ -87,9 +124,17 @@ func getUSBIDs(sysBlockPath string) (string, string) {
 		pidPath := filepath.Join(absPath, "idProduct")
 
 		if _, err := os.Stat(vidPath); err == nil {
-			vid, _ := os.ReadFile(vidPath)
-			pid, _ := os.ReadFile(pidPath)
-			return strings.TrimSpace(string(vid)), strings.TrimSpace(string(pid))
+			vid, vidErr := os.ReadFile(vidPath)
+			pid, pidErr := os.ReadFile(pidPath)
+			if vidErr != nil || pidErr != nil {
+				return "", ""
+			}
+			vendorID := strings.TrimSpace(string(vid))
+			productID := strings.TrimSpace(string(pid))
+			if validUSBID(vendorID) && validUSBID(productID) {
+				return vendorID, productID
+			}
+			return "", ""
 		}
 
 		// Move up one directory level
