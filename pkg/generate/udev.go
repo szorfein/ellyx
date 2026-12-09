@@ -23,6 +23,8 @@ ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ATTRS{idVendor}=="{{
 ACTION=="remove", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ATTRS{idVendor}=="{{.VID}}", ATTRS{idProduct}=="{{.PID}}", RUN+="/usr/local/bin/usb-umount.sh %k"
 `
 
+// Udev reading /sys/block
+// Other solution to detect vendorId and productId is to use https://github.com/jaypipes/ghw
 func Udev(portal string) error {
 	devName := filepath.Base(portal)
 	sysBlockPath := filepath.Join("/sys/block", devName)
