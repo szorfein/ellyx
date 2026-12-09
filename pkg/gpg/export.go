@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 
 	"ellyx/internal/zip"
-
-	"golang.org/x/term"
 )
 
 func exportPublicKey(keyID, outputPath string) error {
@@ -226,52 +224,4 @@ func Expulse(key GpgKey) error {
 	}
 
 	return nil
-}
-
-// ReadPasswordMasked reads a password from stdin, printing '*' for each character.
-// It returns a []byte to allow for secure memory wiping.
-func ReadPasswordMasked(prompt string) ([]byte, error) {
-	fmt.Print(prompt)
-
-	// 1. Put the terminal in raw mode (disables default line buffering and echo)
-	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
-	if err != nil {
-		return nil, fmt.Errorf("failed to set raw mode: %v", err)
-	}
-	// 2. Ensure we restore the terminal state when the function exits
-	defer func() { _ = term.Restore(int(os.Stdin.Fd()), oldState) }()
-
-	var password []byte
-	buf := make([]byte, 1)
-
-	for {
-		// Read exactly one byte at a time
-		n, err := os.Stdin.Read(buf)
-		if err != nil {
-			return nil, err
-		}
-		if n == 0 {
-			continue
-		}
-
-		b := buf[0]
-
-		switch b {
-		case '\r', '\n': // Enter key
-			fmt.Println() // Print a newline since raw mode doesn't echo it
-			return password, nil
-		case '\x03': // Ctrl+C
-			fmt.Println()
-			return nil, fmt.Errorf("interrupted by user")
-		case '\x7f', '\b': // Backspace (DEL or BS)
-			if len(password) > 0 {
-				password = password[:len(password)-1] // Remove last byte
-				// Terminal trick: move cursor back, print space (erases '*'), move back again
-				fmt.Print("\b \b")
-			}
-		default: // Any other printable character
-			password = append(password, b)
-			fmt.Print("*") // Mask the character
-		}
-	}
 }
