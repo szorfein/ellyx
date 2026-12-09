@@ -85,11 +85,16 @@ func withSelect(key string) {
 	fmt.Printf("No key present %s...\n", key)
 }
 
-func cleanPortal(clean bool, portal string) {
-	if !clean || portal == "" {
+func dispellKey(key string) {
+	if key == "" {
 		return
 	}
-	fmt.Println("Cleaning portal", portal)
+	fmt.Println("Dispelling key:", key)
+	status, err := gpg.Check(key)
+	checkErr("", err)
+
+	err = gpg.OnlyCleanOP(*status)
+	checkErr("", err)
 }
 
 func scriptMount(portal string) {
@@ -134,13 +139,12 @@ func checkCommands() {
 }
 
 func main() {
-	mkey := flag.String("summon-master", "", "Import the last master key recipient")
-	lkey := flag.String("summon-lesser", "", "Import the last lesser key recipient")
-	choo := flag.String("summon-select", "", "Import a specific key from recipient, interactive")
-	expl := flag.String("expulse", "", "Expulse key recipient to portal")
-	port := flag.String("portal", "", "Device portal to use")
-	disp := flag.Bool("dispell", false, "Clean portal")
-	hude := flag.String("create-portal", "", "Generate udev rule to <path device>")
+	mkey := flag.String("summon-master", "", "Import the last master key <recipient>")
+	lkey := flag.String("summon-lesser", "", "Import the last lesser key <recipient>")
+	choo := flag.String("summon-select", "", "Import a <full-path-archive> key from /media/ellyx")
+	expl := flag.String("expulse", "", "Expulse key <recipient> to portal, creating master & lesser")
+	disp := flag.String("dispell", "", "Clean GPG Key <recipient> from system, dungerous action")
+	hude := flag.String("create-portal", "", "Generate udev rule for <path device>")
 	flag.Parse()
 
 	fmt.Printf(">> Checking if command are installed: gpg...")
@@ -151,7 +155,7 @@ func main() {
 	withLesser(*lkey)
 	withExpulse(*expl)
 	withSelect(*choo)
-	cleanPortal(*disp, *port)
+	dispellKey(*disp)
 	genUdev(*hude)
 
 	fmt.Printf("\nEllyx v%s\n", app.Version())
