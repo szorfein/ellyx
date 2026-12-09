@@ -1,3 +1,5 @@
+// Package generate
+// This part generate udev rule for usb key
 package generate
 
 import (
@@ -68,7 +70,7 @@ func writeUdevRule(outputPath string, config UdevConfig) error {
 		return fmt.Errorf("failed to create file: %v", err)
 	}
 	tempPath := file.Name()
-	defer os.Remove(tempPath)
+	defer func() { _ = os.Remove(tempPath) }()
 
 	if err := tmpl.Execute(file, config); err != nil {
 		_ = file.Close()
