@@ -42,7 +42,7 @@ Consider a "Portal" as an ephemeral location, only USB keys are supported for no
 
 On Void: `sudo xbps-install -S go gnupg`.
 
-You also need a USB drive formatted as `ext4` (USB portals are currently supported only on USB drives):
+You also need a USB drive formatted as `ext4`:
 
 ```sh
 wipefs -a /dev/sdX && mkfs.ext4 -F /dev/sdX
@@ -76,7 +76,6 @@ Linux binaries for amd64 and arm64 are also available as archives in GitHub [Rel
 ellyx --help
 ellyx --summon-master <recipient>
 ellyx --summon-lesser <recipient>
-ellyx --summon-select <recipient>
 ellyx --expulse <recipient>
 ellyx --dispell <recipient>
 ```

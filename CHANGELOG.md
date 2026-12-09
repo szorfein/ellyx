@@ -56,8 +56,17 @@ All commits, ordered by author date (oldest first).
 - 2026-12-07 — [Merge branch 'encrypt' into devel](https://github.com/szorfein/ellyx/commit/d977d68941ae6dee25b226b01bf0b857a60536ba)
 - 2026-12-07 — [dezip file, importing master keys](https://github.com/szorfein/ellyx/commit/e5c3ac818353d076825cbb892d6fb4fbea506bdc)
 - 2026-12-07 — [define a const workdir to /media/ellyx in zip](https://github.com/szorfein/ellyx/commit/cd9e6d079f75e7e6026279fc0ef2100c5c81e51f)
-- 2026-12-08 — [Merge branch 'decrypt' into devel](https://github.com/szorfein/ellyx/commit/68c0dc058db2f1358d76182d842b8ae89239196c)
-- 2026-12-08 — [0.27.0 ready, soon in BETA](https://github.com/szorfein/ellyx/commit/f0f2bb87a9db2efc29b48e097338532153e4af61)
-- 2026-12-08 — [Merge branch '0.27.0' into devel](https://github.com/szorfein/ellyx/commit/41ce3cbd417b8f2724faffc40fe27066172a2e58)
-- 2026-12-08 — [can import lesser key](https://github.com/szorfein/ellyx/commit/608aa937bb6ac656cde9baf3a64f85e9c909e8f9)
-- 2026-12-08 — [Merge branch 'importlesser' into devel](https://github.com/szorfein/ellyx/commit/fd2871a2a8956c3b90dcf58d352f1af1cc4dcd3a)
+
+## 8 Dec. 2026
+
+- Can decrypt archive: [#68c0d](https://github.com/szorfein/ellyx/commit/68c0dc058db2f1358d76182d842b8ae89239196c)
+- Can import lesser-keys: [#fd287](https://github.com/szorfein/ellyx/commit/fd2871a2a8956c3b90dcf58d352f1af1cc4dcd3a)
+- Add test for internal/zip/encrypt: [#d1cff](https://github.com/szorfein/ellyx/commit/d1cff87974266b5d2266fbabcfc948185f6c4f38)
+- Add test for pkg/gpg/password: [#1c25c](https://github.com/szorfein/ellyx/commit/1c25cb28eae6c6c47cce6ef2c36cfe2e8ad24ccf)
+
+## 9 Dec. 2026
+
+- Control if /media/ellyx-portal is mounted before operate: [#e13ff](https://github.com/szorfein/ellyx/commit/e13ffe5cb34705071f1c7411b183127225754f13)
+- Hardened and add test for pkg/generate/udev: [#e2b71](https://github.com/szorfein/ellyx/commit/e2b715cb78287e11724bef040488ae394266d67a)
+- Dispell work for remove key from the system: [#7787c](https://github.com/szorfein/ellyx/commit/7787c2ed3d9452489b3fc967b28d4332b39930f4)
+- Enhance generated udev rules and usb-mount sncript, support USB device with partition or not: [#66c46](https://github.com/szorfein/ellyx/commit/66c46dfda989ac932fa4d9159d694432f8605169)
