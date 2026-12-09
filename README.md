@@ -34,12 +34,6 @@ Consider a "Portal" as an ephemeral location, only USB keys are supported for no
 - Protect your keys against quantum brute-force attacks with [Argon2id](https://www.argon2.com/) and AES-256-GCM. Use a [strong password](https://github.com/rfjakob/gocryptfs/wiki/Password-Strength) for your GPG key.
 - Easy to use: enter your password only once. Ellyx does not use pinentry.
 
-## 🛠️ Project status
-
-- Alpha
-- Beta (current stage)
-- Release
-
 ## Requirements
 
     Go 1.27.4 or newer

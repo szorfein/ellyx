@@ -151,12 +151,35 @@ func main() {
 	checkCommands()
 	fmt.Printf(" [Ok]\n")
 
+	genUdev(*hude)
+	dispellKey(*disp)
+
+	// For all other options, check if mountpoint exist and mounted
+	target := "/media/ellyx"
+
+	mounted, device, err := tools.IsMounted(target)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+		return
+	}
+
+	if !mounted {
+		fmt.Printf("❌ Nothing is mounted at %s\n", target)
+
+		// Optional: Check if the directory even exists
+		if _, statErr := os.Stat(target); os.IsNotExist(statErr) {
+			fmt.Printf("   (Note: The directory %s does not exist)\n   You need to create portal first with: --create-portal <path>\n", target)
+		}
+
+		fmt.Printf("\nEllyx v%s\n", app.Version())
+		os.Exit(1)
+	}
+
+	fmt.Printf("✅ Success: %s is mounted at %s\n", device, target)
 	withMaster(*mkey)
 	withLesser(*lkey)
 	withExpulse(*expl)
 	withSelect(*choo)
-	dispellKey(*disp)
-	genUdev(*hude)
 
 	fmt.Printf("\nEllyx v%s\n", app.Version())
 	os.Exit(0)
