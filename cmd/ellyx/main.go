@@ -95,6 +95,8 @@ func dispellKey(key string) {
 
 	err = gpg.OnlyCleanOP(*status)
 	checkErr("", err)
+
+	os.Exit(0)
 }
 
 func scriptMount(portal string) {
@@ -121,6 +123,8 @@ func genUdev(portal string) {
 	scriptUdev(portal)
 	scriptMount(portal)
 	scriptUmount()
+
+	os.Exit(0)
 }
 
 func checkCommands() {
@@ -155,7 +159,7 @@ func main() {
 	dispellKey(*disp)
 
 	// For all other options, check if mountpoint exist and mounted
-	target := "/media/ellyx"
+	target := "/media/ellyx-portal"
 
 	mounted, device, err := tools.IsMounted(target)
 	if err != nil {

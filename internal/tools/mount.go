@@ -1,5 +1,5 @@
 // Package tools
-// This part check if /media/ellyx is mounted
+// This part check if /media/ellyx-portal is mounted
 package tools
 
 import (

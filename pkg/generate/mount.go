@@ -7,7 +7,7 @@ import (
 	"text/template"
 )
 
-// 1. Define a struct to hold your dynamic variables
+// MountConfig define a struct to hold your dynamic variables
 type MountConfig struct {
 	Device     string
 	MountPoint string
@@ -19,7 +19,8 @@ type MountConfig struct {
 // This allows multiline strings without needing to escape \n
 const bashScriptTemplate = `#!/usr/bin/env bash
 
-DEVICE="{{.Device}}"
+DEVBASE="${1}"
+DEVICE="/dev/${DEVBASE}"
 MOUNT_POINT="{{.MountPoint}}"
 
 # Exit if already mounted
@@ -35,7 +36,7 @@ mkdir -p "${MOUNT_POINT}"
 ) > /dev/null 2>&1 &
 `
 
-// device e.g /dev/sdb1
+// Mount argument device e.g /dev/sdb1
 func Mount(device string) error {
 	// TODO check device exist
 	currentUser, err := user.Current()
