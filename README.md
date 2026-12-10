@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://github.com/szorfein/gptal/blob/main/.github/assets/logo-search-grid-2x.png?raw=true" height="661" weight="530" />
+<img src="https://github.com/szorfein/gptal/blob/main/.github/assets/ellyx-rounded.png?raw=true" height="661" weight="530" />
 <!--
 <img src="https://github.com/szorfein/gptal/blob/main/.github/assets/download (5).jpeg?raw=true" height="661" weight="530" />
 <img src="https://github.com/szorfein/gptal/blob/main/.github/assets/download (4).jpeg?raw=true" height="661" weight="530" />
