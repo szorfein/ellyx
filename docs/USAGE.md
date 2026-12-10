@@ -14,8 +14,8 @@ Please select which elliptic curve you want:
 Your selection? <Enter>
 
 Please specify how long the key should be valid.
-Key is valid for? (0) 5y
-Key expires at Fri 05 Dec 2031 04:14:43 PM UTC
+Key is valid for? (0) 3y
+Key expires at Fri 05 Dec 2029 04:14:43 PM UTC
 Is this correct? (y/N) y
 
 GnuPG needs to construct a user ID to identify your key.
@@ -29,7 +29,7 @@ You selected this USER-ID:
 Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? O
 ```
 
-This creates a key with [S]igning and [E]ncryption capabilities.
+This creates a key with [S]igning, [E]ncryption and [C]ertify capabilities.
 
 ```output
 pub   ed25519/0xAIRIJAIJRIJIFJJF 2026-12-06 [SC] [expires: 2031-12-05]
@@ -51,12 +51,13 @@ Let Ellyx generate the udev configuration.
 
 ```sh
 ellyx --create-portal /dev/sdc
+udevadm control --reload-rules
 ```
 
 Copy the files to the appropriate location, reload udev, and unplug and reconnect your USB key. Verify that the key is mounted:
 
 ```sh
-ls /media/ellyx
+ls /media/ellyx-portal
 ```
 
 ### Expulse
@@ -67,10 +68,10 @@ Next, create the `master` and `lesser` archives from your keys:
 ellyx --expulse alice@example.com
 ```
 
-The `/media/ellyx` mount point will contain two new archives:
+The `/media/ellyx-portal` mount point will contain two new archives:
 
 ```sh
-tree /media/ellyx
+tree /media/ellyx-portal
 alice@example.com
 └── 2026-12-06_master-keys.zip.enc
 └── 2026-12-06_lesser-keys.zip.enc
@@ -82,6 +83,9 @@ Always keep your master key offline, even when it is encrypted with Ellyx. Impor
 
 ```sh
 ellyx --summon-lesser alice@example.com
+gpg --edit-key alice@example.com
+> trust
+> quit
 ```
 
 ### Import the master
@@ -101,7 +105,7 @@ ellyx --expulse alice@example.com
 This creates two new archives when the date is different:
 
 ```sh
-tree /media/ellyx
+tree /media/ellyx-portal
 alice@example.com
 └── 2026-12-07_master-keys.zip.enc
 └── 2026-12-07_lesser-keys.zip.enc
@@ -113,4 +117,4 @@ Re-import the lesser key afterward.
 
 ### Unplug the USB key
 
-Unplug the key when you finish using Ellyx.
+Unplug the key when you finish using Ellyx, udev rules will trigger the `usb-umount.sh` script.

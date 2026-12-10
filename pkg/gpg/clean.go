@@ -96,3 +96,31 @@ func Clean(key GpgKey, passByte []byte) error {
 
 	return nil
 }
+
+func OnlyCleanOP(key GpgKey) error {
+	if !key.IsPresent {
+		return fmt.Errorf("no key available")
+	}
+
+	passBytes, err := ReadPasswordMasked("Enter GPG Passphrase: ")
+	if err != nil {
+		return fmt.Errorf("failed to read password: %v", err)
+	}
+
+	// Print a newline because ReadPassword doesn't echo the 'Enter' key press
+	fmt.Println()
+
+	// IMPORTANT: Wipe the password from memory when the function exits
+	defer func() {
+		for i := range passBytes {
+			passBytes[i] = 0 // Overwrite with zeros
+		}
+	}()
+
+	err = Clean(key, passBytes)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
